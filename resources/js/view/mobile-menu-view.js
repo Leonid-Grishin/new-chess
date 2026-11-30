@@ -19,7 +19,7 @@ function createMobileMenuTemplate() {
     <div class="main-header__mobile-menu">
         <div class="main-header__mobile-menu-container">
             <ul class="navigation__menu navigation__menu--mobile">
-            
+
             </ul>
             <a class="telephone" href="${phone.link}">${phone.text}</a>
             <ul class="footer__social-list">

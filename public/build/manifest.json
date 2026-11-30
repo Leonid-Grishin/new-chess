@@ -1,0 +1,49 @@
+{
+  "public/fonts/gotham-pro/gotham-pro-bold-700.woff2": {
+    "file": "assets/gotham-pro-bold-700-D2lYR0kj.woff2",
+    "src": "public/fonts/gotham-pro/gotham-pro-bold-700.woff2"
+  },
+  "public/fonts/gotham-pro/gotham-pro-medium-500.woff2": {
+    "file": "assets/gotham-pro-medium-500-7YFYfHpO.woff2",
+    "src": "public/fonts/gotham-pro/gotham-pro-medium-500.woff2"
+  },
+  "public/fonts/montserrat/montserrat-bold-700.woff2": {
+    "file": "assets/montserrat-bold-700--KnpE353.woff2",
+    "src": "public/fonts/montserrat/montserrat-bold-700.woff2"
+  },
+  "public/fonts/montserrat/montserrat-medium-500.woff2": {
+    "file": "assets/montserrat-medium-500-CLx0-BRT.woff2",
+    "src": "public/fonts/montserrat/montserrat-medium-500.woff2"
+  },
+  "public/fonts/montserrat/montserrat-regular-400.woff2": {
+    "file": "assets/montserrat-regular-400-CoHeiDok.woff2",
+    "src": "public/fonts/montserrat/montserrat-regular-400.woff2"
+  },
+  "public/fonts/montserrat/montserrat-semi-bold-600.woff2": {
+    "file": "assets/montserrat-semi-bold-600-DrfbmBBD.woff2",
+    "src": "public/fonts/montserrat/montserrat-semi-bold-600.woff2"
+  },
+  "public/images/camp/check-green.svg": {
+    "file": "assets/check-green-CuvUAFqL.svg",
+    "src": "public/images/camp/check-green.svg"
+  },
+  "public/images/camp/check.svg": {
+    "file": "assets/check-CyjJIFqL.svg",
+    "src": "public/images/camp/check.svg"
+  },
+  "public/images/camp/woman-in-chair.png": {
+    "file": "assets/woman-in-chair-CkvaUxMg.png",
+    "src": "public/images/camp/woman-in-chair.png"
+  },
+  "resources/js/main.js": {
+    "file": "assets/main-8iQDu39i.js",
+    "name": "main",
+    "src": "resources/js/main.js",
+    "isEntry": true
+  },
+  "resources/sass/page-styles/main-styles.scss": {
+    "file": "assets/main-styles-B7iRSD_n.css",
+    "src": "resources/sass/page-styles/main-styles.scss",
+    "isEntry": true
+  }
+}
