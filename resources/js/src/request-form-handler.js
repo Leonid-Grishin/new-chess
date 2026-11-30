@@ -31,7 +31,7 @@ async function handleFormSubmit(event) {
       });
     }
 
-    if ('baseError' in responseData || 'telegramError' in responseData || 'maxError' in responseData) {
+    if ('baseError' in responseData || 'maxError' in responseData) {
       showPopupMessage(false);
     }
 

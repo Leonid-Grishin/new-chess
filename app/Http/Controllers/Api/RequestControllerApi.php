@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Mail\OrderNotificationMail;
-//use App\Src\TelegramMessage;
 use App\Services\MaxMessenger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -41,15 +40,6 @@ class RequestControllerApi extends Controller
             Log::error($exception->getMessage());
             return ['baseError' => $exception->getMessage()];
         }
-
-        //отправляем уведомление в телеграм
-/*        try {
-            $telegramMessage = new TelegramMessage(name: $request->name, telephone: $request->phone, place: $request->place);
-            $telegramMessage->sendMessage();
-        } catch (\Throwable $exception) {
-            Log::error($exception->getMessage());
-            return ['telegramError' => $exception->getMessage()];
-        }*/
 
         // отправляем уведомление в MAX
         try {
