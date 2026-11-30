@@ -1,8 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -11,9 +9,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('teacher_achievements', function (Blueprint $table) {
-            $table->boolean('is_camp_achievement')->default(false)->after('order');
-        });
+        // Keep the historical migration name. The column is created with teacher_achievements.
     }
 
     /**
@@ -21,8 +17,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('teacher_achievements', function (Blueprint $table) {
-            $table->dropColumn('is_camp_achievement');
-        });
+        // The column belongs to the later create_teacher_achievements_table migration.
     }
 };
