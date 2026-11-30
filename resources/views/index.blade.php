@@ -154,7 +154,7 @@
                         <use href="images/icons/sprite/sprite.svg#address-pin"></use>
                     </svg>
                 </address>
-                <p class="index-location__telephone">телефон: <a class="index-location__telephone-link" href="tel:{{$address->phone_link}}">{{ $address->phone }}</a></p>
+                <p class="index-location__telephone">телефон: <a class="index-location__telephone-link" href="tel:{{ $siteSettings->phone_link }}">{{ $siteSettings->phone }}</a></p>
                 <ul class="index-location__list">
                     <li class="index-location__item">
                         <picture>

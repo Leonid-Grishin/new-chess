@@ -43,11 +43,11 @@
     <meta property="og:type" content="website">
 
 </head>
-<body class="page__body">
+<body class="page__body" data-site-phone="{{ $siteSettings->phone }}" data-site-phone-link="{{ $siteSettings->phone_link }}">
 <header class="main-header {{  (\Illuminate\Support\Facades\Route::currentRouteName() !== 'index' && \Illuminate\Support\Facades\Route::currentRouteName() !== null) ? 'main-header--light' : '' }}">
     <div class="main-header__container">
         <nav class="main-header__navigation navigation">
-            <a class="navigation__telephone-button telephone-button" href="tel:+79022027148">
+            <a class="navigation__telephone-button telephone-button" href="tel:{{ $siteSettings->phone_link }}">
                 <svg class="telephone-button__image" width="24" height="24">
                     <use href="{{ asset('images/icons/sprite/sprite.svg#telephone') }}"></use>
                 </svg>
@@ -93,7 +93,7 @@
             </dl>
             <ul class="navigation__contacts">
                 <li class="navigation__contacts-item navigation__contacts-item--telephone">
-                    <a class="navigation__telephone telephone" href="tel:+79022027148">+7 (902) 202-71-48</a>
+                    <a class="navigation__telephone telephone" href="tel:{{ $siteSettings->phone_link }}">{{ $siteSettings->phone }}</a>
                 </li>
                 <li class="navigation__contacts-item navigation__contacts-item--addresses">
                     <button class="navigation__address-button address-button" type="button">
@@ -195,7 +195,7 @@
             <p class="footer__inn">Инн: 100303550398</p>
             <p class="footer__ogrn">ОГРН: 323100000003801</p>
         </div>
-        <a class="footer__telephone" href="tel:+79022027148">+7 (902) 202-71-48</a>
+        <a class="footer__telephone" href="tel:{{ $siteSettings->phone_link }}">{{ $siteSettings->phone }}</a>
         <ul class="footer__user-navigation">
             <li class="footer__user-navigation-item">
                 <a class="footer__user-navigation-link" href="{{ asset('pdf/offer.pdf') }}" target="_blank">Договор – офферта</a>
@@ -237,7 +237,7 @@
     },
     "contactPoint": {
       "@type": "ContactPoint",
-      "telephone": "+7 (902) 202-71-48",
+      "telephone": @json($siteSettings->phone),
       "contactType": "general"
     }
   }

@@ -312,32 +312,6 @@
                                            placeholder="https://yandex.ru/maps/...">
                                 </div>
 
-                                <div class="form-group col-md-6">
-                                    <label for="phone_{{ $address->id }}">
-                                        <b>Телефон</b>
-                                    </label>
-
-                                    <input type="text"
-                                           class="form-control"
-                                           id="phone_{{ $address->id }}"
-                                           name="phone"
-                                           value="{{ old('phone', $address->phone) }}"
-                                           placeholder="+7 (900) 000-00-00">
-                                </div>
-
-                                <div class="form-group col-md-6">
-                                    <label for="phone_link_{{ $address->id }}">
-                                        <b>Ссылка телефона</b>
-                                    </label>
-
-                                    <input type="text"
-                                           class="form-control"
-                                           id="phone_link_{{ $address->id }}"
-                                           name="phone_link"
-                                           value="{{ old('phone_link', $address->phone_link) }}"
-                                           placeholder="tel:+79000000000">
-                                </div>
-
                                 <div class="form-group col-md-2">
                                     <label for="sort_order_{{ $address->id }}">
                                         <b>Сортировка</b>

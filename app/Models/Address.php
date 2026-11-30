@@ -14,8 +14,6 @@ class Address extends Model
         'name',
         'address',
         'address_link',
-        'phone',
-        'phone_link',
         'image_1',
         'image_1_alt',
         'image_2',

@@ -205,16 +205,6 @@ class ClubController extends Controller
                 'url',
                 'max:1000',
             ],
-            'phone' => [
-                'nullable',
-                'string',
-                'max:50',
-            ],
-            'phone_link' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
             'sort_order' => [
                 'nullable',
                 'integer',
@@ -275,8 +265,6 @@ class ClubController extends Controller
             'name' => $validated['name'] ?? null,
             'address' => $validated['address'] ?? null,
             'address_link' => $validated['address_link'] ?? null,
-            'phone' => $validated['phone'] ?? null,
-            'phone_link' => $validated['phone_link'] ?? null,
             'image_1_alt' => $validated['image_1_alt'] ?? null,
             'image_2_alt' => $validated['image_2_alt'] ?? null,
             'sort_order' => $validated['sort_order'] ?? 0,

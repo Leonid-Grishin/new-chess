@@ -100,6 +100,12 @@
                             <p>Главная админка</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.settings.edit') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-cog"></i>
+                            <p>Настройки сайта</p>
+                        </a>
+                    </li>
                     <li class="nav-header">СТРУКТУРА</li>
                     <li class="nav-item menu-open">
                         <a href="#" class="nav-link">

@@ -7,14 +7,15 @@ use App\Models\Review;
 use App\Models\SchoolGoal;
 use App\Models\SchoolSlider;
 use App\Models\StudentGroup;
+use App\Models\SiteSetting;
 
 class SchoolController extends Controller
 {
-    public function school() {
+    public function school(SiteSetting $siteSettings) {
         $reviews = Review::limit(5)->get();
         $meta = [
             'title' => 'Школа шахмат «А5» для детей в Санкт-Петербурге',
-            'description' => 'Школа шахмат А5 для детей на севере Санкт-Петербурга занимается подготовкой к соревнованиям по дисциплине шахматы. Наши спортсмены часто становятся победителями и призерами городских и междугородних соревнований. Телефон школы +79022027148',
+            'description' => 'Школа шахмат А5 для детей на севере Санкт-Петербурга занимается подготовкой к соревнованиям по дисциплине шахматы. Наши спортсмены часто становятся победителями и призерами городских и междугородних соревнований. Телефон школы '.$siteSettings->phone,
             'og-image' => 'images/school/chess-school-og.jpg'
         ];
 

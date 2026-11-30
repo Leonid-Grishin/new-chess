@@ -1,4 +1,5 @@
 import {createElement} from "../src/utils.js";
+import {getSitePhone} from "../src/site-settings.js";
 
 export default class MobileMenuView {
     #element = null;
@@ -13,13 +14,14 @@ export default class MobileMenuView {
 }
 
 function createMobileMenuTemplate() {
+    const phone = getSitePhone();
     return (`
     <div class="main-header__mobile-menu">
         <div class="main-header__mobile-menu-container">
             <ul class="navigation__menu navigation__menu--mobile">
             
             </ul>
-            <a class="telephone" href="tel:+79022027148">+7 (902) 202-71-48</a>
+            <a class="telephone" href="${phone.link}">${phone.text}</a>
             <ul class="footer__social-list">
         <li class="footer__social-item">
           <a href="https://vk.com/a5chess" class="footer__social-link" target="_blank">

@@ -10,6 +10,7 @@ use \App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\NewsController;
 use App\Services\MaxMessenger;
 use App\Http\Controllers\Admin\MainVideoController;
+use App\Http\Controllers\Admin\SiteSettingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -42,6 +43,8 @@ Route::prefix('api')->group(function () {
 
 Route::prefix('admin')->middleware('admin')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin.index');
+    Route::get('/settings', [SiteSettingController::class, 'edit'])->name('admin.settings.edit');
+    Route::patch('/settings', [SiteSettingController::class, 'update'])->name('admin.settings.update');
     Route::get('/club', [\App\Http\Controllers\Admin\ClubController::class, 'index'])->name('admin.club');
 
     Route::patch('/club/address/{address}', [\App\Http\Controllers\Admin\ClubController::class, 'updateAddress']    )->name('admin.club.address.update');
