@@ -3,14 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class UserController extends Controller
 {
+    private const MAX_LOGIN_ATTEMPTS = 5;
+    private const LOGIN_ATTEMPT_WINDOW_SECONDS = 60;
+    private const LOGIN_LOCKOUT_SECONDS = 60;
+
     public function create()
     {
         return view('register');
@@ -66,26 +73,55 @@ class UserController extends Controller
     public function loginAuth(Request $request)
     {
         $rules = [
-            'email' => ['required', 'email:rfc'],
-            'password' => ['required'],
+            'email' => ['bail', 'required', 'string', 'email:rfc', 'max:255'],
+            'password' => ['bail', 'required', 'string'],
         ];
 
         $messages = [
             'email.required' => 'Укажите Почту',
+            'email.string' => 'Укажите правильный адрес',
             'email.email' => 'Укажите правильный адрес',
+            'email.max' => 'Адрес не должен превышать 255 символов',
             'password.required' => 'Укажите Пароль',
+            'password.string' => 'Укажите корректный пароль',
         ];
 
         $request->validate($rules, $messages);
+
+        $email = Str::transliterate(Str::lower($request->input('email')));
+        $attemptKey = 'login:'.hash('sha256', $email.'|'.$request->ip());
+        $lockoutKey = $attemptKey.':lockout';
+
+        if (RateLimiter::tooManyAttempts($lockoutKey, 1)) {
+            return $this->loginLockoutResponse($request, $lockoutKey);
+        }
 
         if(Auth::attempt([
             'email' => $request->email,
             'password' => $request->password,
         ])) {
+            RateLimiter::clear($attemptKey);
+            RateLimiter::clear($lockoutKey);
+            $request->session()->regenerate();
+
             return redirect()->route('admin.index');
         }
 
-        return redirect()->back()->with('error', 'Неправильный Логин или Пароль');
+        if (RateLimiter::hit($attemptKey, self::LOGIN_ATTEMPT_WINDOW_SECONDS) >= self::MAX_LOGIN_ATTEMPTS) {
+            RateLimiter::hit($lockoutKey, self::LOGIN_LOCKOUT_SECONDS);
+
+            return $this->loginLockoutResponse($request, $lockoutKey);
+        }
+
+        return redirect()->back()->withInput($request->only('email'))->with('error', 'Неправильный Логин или Пароль');
+    }
+
+    private function loginLockoutResponse(Request $request, string $key): RedirectResponse
+    {
+        $seconds = RateLimiter::availableIn($key);
+
+        return redirect()->back()->withInput($request->only('email'))
+            ->with('error', "Слишком много попыток входа. Повторите через {$seconds} сек.");
     }
 
     public function logout()

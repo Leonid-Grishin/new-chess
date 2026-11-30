@@ -14,7 +14,7 @@
             @csrf
 
             <div class="form-floating mb-3">
-                <input class="form-control" id="login-form__email" type="email" name="email" value=" {{ old('email') }}" placeholder="Введите логин">
+                <input class="form-control" id="login-form__email" type="email" name="email" value="{{ old('email') }}" placeholder="Введите логин" autocomplete="username" required>
                 <label for="login-form__email">Введите логин</label>
                 @error('email')
                 <div class="text-danger ps-3">{{ $message }}</div>
@@ -22,7 +22,7 @@
             </div>
 
             <div class="form-floating mb-3">
-                <input class="form-control" id="login-form__password" type="text" name="password" value="" placeholder="Введите пароль">
+                <input class="form-control" id="login-form__password" type="password" name="password" value="" placeholder="Введите пароль" autocomplete="current-password" required>
                 <label for="login-form__password">Введите пароль</label>
                 @error('password')
                 <div class="text-danger ps-3">{{ $message }}</div>
