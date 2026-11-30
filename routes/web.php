@@ -3,7 +3,6 @@
 use App\Http\Controllers\CampController;
 use App\Http\Controllers\IndexController;
 use App\Http\Controllers\SchoolController;
-use App\Http\Controllers\StudentController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use \App\Http\Controllers\Admin\AdminController;
@@ -26,7 +25,6 @@ use App\Http\Controllers\Admin\SiteSettingController;
 Route::get('/', [IndexController::class, 'index'])->name('index');
 Route::get('/school', [SchoolController::class, 'school'])->name('school');
 Route::get('/camp', [CampController::class, 'camp'])->name('camp');
-Route::get('/student/{student}', [StudentController::class, 'student'])->name('student');
 Route::get('/login', [UserController::class, 'login'])->name('login');
 
 Route::group(['middleware' => 'guest'], function () {
