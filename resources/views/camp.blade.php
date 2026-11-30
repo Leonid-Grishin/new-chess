@@ -418,7 +418,6 @@
 
 @section('modal')
     <x-modal-request/>
-    <x-modal-subscribe/>
 @endsection
 
 

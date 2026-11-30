@@ -233,30 +233,3 @@
 .education-level__item-description {
   margin: 10px 0 0 0;
 }
-
-.education-level__button {
-  width: 100%;
-  margin-top: 30px;
-  color: variables.$background-color-second;
-
-  @media (min-width: variables.$tablet-width) {
-    max-width: unset;
-    width: 512px;
-    margin-right: auto;
-    margin-left: auto;
-    margin-top: 50px;
-  }
-
-  @media (min-width: variables.$desktop-width) {
-    width: 563px;
-  }
-
-  @media (min-width: variables.$desktop-big-width) {
-    width: 563px;
-    margin-left: 0;
-  }
-
-  span {
-    display: none;
-  }
-}

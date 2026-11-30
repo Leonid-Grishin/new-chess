@@ -79,21 +79,6 @@
     }
   }
 
-  .index-subscription {
-    padding-top: 25px;
-    padding-bottom: 50px;
-
-    @media (min-width: variables.$tablet-width) {
-      padding-top: 35px;
-      padding-bottom: 35px;
-    }
-
-    @media (min-width: variables.$desktop-width) {
-      padding-top: 70px;
-      padding-bottom: 70px;
-    }
-  }
-
   .index-reviews {
     padding-top: 0;
     padding-bottom: 25px;

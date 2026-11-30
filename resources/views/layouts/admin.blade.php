@@ -219,12 +219,6 @@
                                     <p>Заявки</p>
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a href="{{ route('admin.subscribers') }}" class="nav-link">
-                                    <i class="fa fa-angle-right nav-icon"></i>
-                                    <p>Подписки</p>
-                                </a>
-                            </li>
                         </ul>
                     </li>
 

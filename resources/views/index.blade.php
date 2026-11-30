@@ -8,8 +8,6 @@
             <p class="index-intro__description">Делаем игру интересной и&nbsp;доступной для нового поколения современных
                 детей</p>
             <button class="index-intro__primary-button button button--primary button--primary-intro" type="button" data-name="Главная > первый экран">Записаться на <span>пробное </span>занятие</button>
-            <button class="index-intro__secondary-button button button--secondary button--secondary-intro" type="button" data-name="Главная > первый экран">Скачать задачник</button>
-{{--            <a class="index-intro__secondary-button secondary-button secondary-button--intro" href="https://paraplancrm.ru/s/dfe59c70-6624-cbac-dd27-007f4196e10c" target="_blank" data-name="Главная > первый экран">Скачать задачник</a>--}}
             <div class="index-intro__ellipse-first ellipse ellipse--first"></div>
             <div class="index-intro__ellipse-second ellipse ellipse--second"></div>
         </div>
@@ -103,51 +101,6 @@
         </section>
     @endif
 
-{{--    <section class="index-subscription">
-        <div class="index-subscription__wrapper">
-            <h2 class="visually-hidden">Подписка</h2>
-            <span class="index-subscription__title second-title">Хотите узнать программу обучения?</span>
-            <p class="index-subscription__description">Получите программу обучения. Это поможет заранее понять, что ваш ребенок будет проходить на занятиях.</p>
-            <form class="index-subscription__subscription-form subscription-form request-form--subscribe" method="post" data-name="Главная > Узнать программу обучения" action="{{ route('api.subscriber') }}">
-
-                @csrf
-
-                <div class="subscription-form__input-wrapper subscription-form__input-wrapper--name">
-                    <label class="subscription-form__label subscription-form__label--name" for="name">Ваше имя</label>
-                    <input class="subscription-form__input subscription-form__input--name" type="text" name="name" id="name" placeholder="Введите ваше имя" value="" required>
-                </div>
-                <div class="subscription-form__input-wrapper subscription-form__input-wrapper--email">
-                    <label class="subscription-form__label subscription-form__label--email" for="email">Ваш E-mail</label>
-                    <input class="subscription-form__input subscription-form__input--email" type="email" name="email" id="email" placeholder="Введите ваш e-mail" value="" required>
-                </div>
-                <div class="subscription-form__input-wrapper subscription-form__input-wrapper--telephone">
-                    <label class="subscription-form__label subscription-form__label--telephone" for="telephone">Ваш телефон</label>
-                    <input class="subscription-form__input subscription-form__input--telephone" type="text" name="telephone" id="telephone" placeholder="Введите ваш телефон" value="" required>
-                </div>
-                <ul class="subscription-form__policy">
-                    <li class="subscription-form__policy-item">
-                        <label class="subscription-form__policy-control">
-                            <input class="visually-hidden subscription-form__policy-control-input" type="checkbox" name="privacy" value="1" checked required>
-                            <span class="subscription-form__policy-control-checkbox"></span>
-                            <span class="subscription-form__policy-control-label">Заполняя форму я даю согласие на обработку персональных данных</span>
-                        </label>
-                    </li>
-                    <li class="subscription-form__policy-item">
-                        <label class="subscription-form__policy-control">
-                            <input class="visually-hidden subscription-form__policy-control-input" type="checkbox" name="agreement" value="1" checked required>
-                            <span class="subscription-form__policy-control-checkbox"></span>
-                            <span class="subscription-form__policy-control-label">Согласен(а) на получение рассылки от&nbsp;шахматного клуба А5</span>
-                        </label>
-                    </li>
-                </ul>
-                <button class="subscription-form__button button button--secondary" type="submit" data-name="Главная > Форма подписки">Получить программу <span>обучения</span>
-                </button>
-                <label>
-                    <input class="subscription-form__hidden-input visually-hidden" name="place" value="">
-                </label>
-            </form>
-        </div>
-    </section>--}}
     <x-book />
     <x-teachers/>
     <x-rating type="block-rating--index"/>
@@ -237,7 +190,6 @@
 
 @section('modal')
     <x-modal-request/>
-    <x-modal-subscribe/>
 @endsection
 
 

@@ -14,9 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const ratingClassicButton = document.querySelector('.block-rating__toggle-classic');
     const ratingList = document.querySelectorAll('.block-rating__item');
     const videoButtonReviews = document.querySelectorAll('.index-reviews__video-button');
-    const subscribeButtons = document.querySelectorAll('.index-intro__secondary-button, .school-intro__secondary-button, .education-level__button');
-    const modalSubscribe = document.querySelector('.modal-request--subscribe');
-    const subscriptionForms = document.querySelectorAll('.request-form--subscribe');
     const registerForm = document.querySelector('.register-form')
 
     //Добавляем обработчик кнопок для передачи в модальную форму расположения кнопки вызова.
@@ -29,26 +26,11 @@ document.addEventListener('DOMContentLoaded', function () {
             })
         }
     }
-        //Модальное окно "Подписка"
-    if (modalSubscribe) {
-        if (subscribeButtons.length > 0) {
-            subscribeButtons.forEach((button) => {
-                button.addEventListener('click', (evt) => buttonModalClickHandler(modalSubscribe, evt))
-            })
-        }
-    }
 
     //Отправка формы "Заявка"
     if(requestForms.length > 0) {
         requestForms.forEach(requestForm => {
             requestForm.addEventListener('submit', handleFormSubmit);
-        })
-    }
-
-    //Форма "Подписка"
-    if(subscriptionForms.length > 0) {
-        subscriptionForms.forEach(subscriptionForm => {
-            subscriptionForm.addEventListener('submit', handleFormSubmit);
         })
     }
 

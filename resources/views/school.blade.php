@@ -7,7 +7,6 @@
             <h1 class="school-intro__title title title--first">Школа шахмат&#160;<span class="school-intro__title-wrapper">А5</span></h1>
             <p class="school-intro__description">Офлайн групповые и индивидуальные занятия для&#160;детей</p>
             <button class="school-intro__button button button--primary" data-name="Школа > главный экран">Записаться на <span>пробное </span>занятие</button>
-            <button class="school-intro__secondary-button button button--secondary button--secondary-intro" type="button" data-name="Школа > первый экран">Скачать задачник</button>
         </div>
         <ul class="school-intro__features-list">
             <li class="school-intro__features-item school-intro__features-item--red">Поддержка на&#160;соревнованиях</li>
@@ -91,7 +90,6 @@
                     <p class="education-level__item-description">Закрепление пройденного материала, повышение уровня игры</p>
                 </li>
             </ul>
-{{--            <button class="education-level__button button button--secondary" data-name="Школа > Этапы обучения">Получить программу <span>обучения на почту</span></button>--}}
         </div>
     </section>
     @if($studentGroups->isNotEmpty())
@@ -213,5 +211,4 @@
 
 @section('modal')
     <x-modal-request/>
-    <x-modal-subscribe/>
 @endsection

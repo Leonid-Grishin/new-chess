@@ -136,28 +136,6 @@
   }
 }
 
-.school-intro__secondary-button {
-  position: relative;
-  display: block;
-  margin: 20px auto 0 auto;
-  width: 100%;
-  z-index: 2;
-  color: variables.$color-basic;
-  text-decoration: none;
-  background-color: variables.$background-color-second;
-
-  @media (min-width: variables.$tablet-width) {
-    width: 300px;
-    margin-left: 0;
-  }
-
-  @media (min-width: variables.$desktop-width) {
-    max-width: unset;
-    width: 500px;
-    margin-top: 35px;
-  }
-}
-
 .school-intro__features-list {
   position: relative;
   margin: 50px 0 0 0;

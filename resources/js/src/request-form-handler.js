@@ -32,7 +32,7 @@ async function handleFormSubmit(event) {
       });
     }
 
-    if ('baseError' in responseData || 'telegramError' in responseData || 'dashaMainError' in responseData) {
+    if ('baseError' in responseData || 'telegramError' in responseData) {
       formButton.removeAttribute('disabled');
       showPopupMessage(false);
     }

@@ -38,7 +38,6 @@ Route::get('/logout', [UserController::class, 'logout'])->name('logout')->middle
 
 Route::prefix('api')->group(function () {
     Route::match(['get', 'post'], '/request', [\App\Http\Controllers\Api\RequestControllerApi::class, 'store'])->name('api.request');
-    Route::match(['get', 'post'], '/subscriber', [\App\Http\Controllers\Api\SubscriberControllerApi::class, 'store'])->name('api.subscriber');
 });
 
 Route::prefix('admin')->middleware('admin')->group(function () {
@@ -72,7 +71,6 @@ Route::prefix('admin')->middleware('admin')->group(function () {
     Route::delete('/students/trashed/{student}', [\App\Http\Controllers\Admin\StudentController::class, 'destroyForever'])->name('admin.students.destroyForever');
     Route::patch('/students/restore/{student}', [\App\Http\Controllers\Admin\StudentController::class, 'restore'])->name('admin.students.restore');
     Route::post('requests/clear', [\App\Http\Controllers\Admin\RequestController::class, 'clear'])->name('admin.requests.clear');
-    Route::post('subscribers/clear', [\App\Http\Controllers\Admin\SubscriberController::class, 'clear'])->name('admin.subscribers.clear');
 
     Route::get('/camp', [\App\Http\Controllers\Admin\CampController::class, 'edit'])->name('admin.camp.edit');
    Route::post('/camp/update', [\App\Http\Controllers\Admin\CampController::class, 'update'])->name('admin.camp.update');
@@ -163,10 +161,6 @@ Route::prefix('admin')->middleware('admin')->group(function () {
         'destroy' => 'admin.requests.destroy',
     ]);
 
-    Route::resource('/subscribers', \App\Http\Controllers\Admin\SubscriberController::class)->names([
-        'index' => 'admin.subscribers',
-        'destroy' => 'admin.subscribers.destroy',
-    ]);
 });
 
 Route::fallback([\App\Http\Controllers\ErrorController::class, 'error404']);
