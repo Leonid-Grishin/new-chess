@@ -6,20 +6,19 @@ async function handleFormSubmit(event) {
   const form = event.target;
   const url = form.action;
   const formButton = form.querySelector('button[type="submit"]');
-  formButton.setAttribute('disabled', '')
-  if(form.place) {
-    form.place.value = form.dataset.name;
-  }
-  const errorElementClass = '.' + ErrorInputView.getElementClass();
-  const errorElements = form.querySelectorAll(errorElementClass);
+  formButton.setAttribute('disabled', '');
 
   try {
+    if(form.place) {
+      form.place.value = form.dataset.name;
+    }
+    const errorElementClass = '.' + ErrorInputView.getElementClass();
+    const errorElements = form.querySelectorAll(errorElementClass);
     const formData = new FormData(form);
     const responseData = await postFormDataAsJson({ url, formData });
 
     if ('error' in responseData) {
 
-      formButton.removeAttribute('disabled');
       delete responseData['error'];
 
       //очищаю каждый раз сообщения с ошибками, правильно ли это? по другому не пропадали ошибки которых не было в повторной неправильной валидации
@@ -32,13 +31,11 @@ async function handleFormSubmit(event) {
       });
     }
 
-    if ('baseError' in responseData || 'telegramError' in responseData) {
-      formButton.removeAttribute('disabled');
+    if ('baseError' in responseData || 'telegramError' in responseData || 'maxError' in responseData) {
       showPopupMessage(false);
     }
 
     if ('success' in responseData) {
-      formButton.removeAttribute('disabled');
       if (errorElements.length > 0) {
         errorElements.forEach(element => element.remove());
       }
@@ -47,6 +44,8 @@ async function handleFormSubmit(event) {
 
   } catch (error) {
     showPopupMessage(false);
+  } finally {
+    formButton.removeAttribute('disabled');
   }
 }
 
