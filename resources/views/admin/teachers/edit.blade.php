@@ -9,6 +9,7 @@
 @endsection
 
 @section('content')
+    <x-validation-errors />
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
@@ -85,7 +86,7 @@
                         <div class="achievement-container mt-3 border border-secondary p-2" >
                             <input class="teacher-achievement-id-input" type="hidden" name="{{ "achievement[".$i."][id]" }}" value="{{ $teacher->achievements[$i]->id }}">
                             <label class="d-flex">
-                                <textarea type="text" class="form-control teacher-achievement-title-input" name={{ "achievement[".$i."][title]"}}"" placeholder="Опишите достижение" style="width: 50%;">{{ $teacher->achievements[$i]['title'] }}</textarea>
+                                <textarea type="text" class="form-control teacher-achievement-title-input" name="{{ "achievement[".$i."][title]" }}" placeholder="Опишите достижение" style="width: 50%;">{{ $teacher->achievements[$i]['title'] }}</textarea>
                                 <span class="d-block ml-3 d-flex flex-wrap align-items-center teacher-achievement-title-label">Достижение</span>
                             </label>
                             <label class="d-flex mt-2">

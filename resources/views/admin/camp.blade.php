@@ -2,6 +2,7 @@
 @section('title', 'Админка - Лагерь')
 
 @section('content')
+    <x-validation-errors />
 
     <!-- Content Header (Page header) -->
     <section class="content-header">

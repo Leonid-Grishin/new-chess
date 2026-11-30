@@ -16,6 +16,8 @@ use App\Models\CampScheduleMeal;
 use App\Src\Functions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class CampController extends Controller
 {
@@ -49,19 +51,37 @@ class CampController extends Controller
 
     public function update(Request $request)
     {
+        $this->validateLists($request, [
+            'campPrices' => 'camp_prices',
+            'campPriceIncludes' => 'camp_price_includes',
+            'campEducations' => 'camp_schedule_educations',
+            'campMeals' => 'camp_schedule_meals',
+            'campActivities' => 'camp_schedule_activities',
+            'campFeatures' => 'camp_about_features',
+        ], [
+            'campFeatures.*.items' => ['nullable', 'array'],
+            'campFeatures.*.items.*' => ['array'],
+            'campFeatures.*.items.*.id' => ['nullable', 'integer', 'exists:camp_about_feature_items,id'],
+        ]);
 
-        $camp = Camp::first();
+        return DB::transaction(fn () => $this->updateCamp($request));
+    }
+
+    private function updateCamp(Request $request)
+    {
+
+        $camp = Camp::firstOrFail();
 
 //Карточки с ценами
         $currentCampPriceCards = CampPrice::all();
 
-        $newCampPriceCards = array_filter($request->campPrices, function($campPrice){
+        $newCampPriceCards = array_filter($request->campPrices ?? [], function($campPrice){
             return !isset($campPrice['id']);
         });
 
         $idsCampPriceCards = array_map(function ($campPrice){
             return $campPrice['id'];
-        }, array_filter($request->campPrices, function($campPrice){
+        }, array_filter($request->campPrices ?? [], function($campPrice){
             return isset($campPrice['id']);
         }));
 
@@ -77,8 +97,8 @@ class CampController extends Controller
             return $campPrice->id;
         } )->toArray();
 
-        $remainCampPriceCards = array_filter($request->campPrices, function ($campPrice) use($remainIds) {
-            return in_array($campPrice['id'], $remainIds);
+        $remainCampPriceCards = array_filter($request->campPrices ?? [], function ($campPrice) use($remainIds) {
+            return isset($campPrice['id']) && in_array($campPrice['id'], $remainIds);
         });
 
         $remainCampPrice = $remainCampPrice->mapWithKeys(function ($campPrice, $key) {
@@ -111,13 +131,13 @@ class CampController extends Controller
         //Что включено
         $currentCampPriceIncludes = CampPriceInclude::all();
 
-        $newCampPriceIncludes = array_filter($request->campPriceIncludes, function($campPriceInclude){
+        $newCampPriceIncludes = array_filter($request->campPriceIncludes ?? [], function($campPriceInclude){
             return !isset($campPriceInclude['id']);
         });
 
         $idsCampPriceIncludes = array_map(function ($campPriceInclude){
             return $campPriceInclude['id'];
-        }, array_filter($request->campPriceIncludes, function($campPriceInclude){
+        }, array_filter($request->campPriceIncludes ?? [], function($campPriceInclude){
             return isset($campPriceInclude['id']);
         }));
 
@@ -133,8 +153,8 @@ class CampController extends Controller
             return $campPriceInclude->id;
         } )->toArray();
 
-        $remainCampPriceIncludes = array_filter($request->campPriceIncludes, function ($campPriceInclude) use($remainIdsIncludes) {
-            return in_array($campPriceInclude['id'], $remainIdsIncludes);
+        $remainCampPriceIncludes = array_filter($request->campPriceIncludes ?? [], function ($campPriceInclude) use($remainIdsIncludes) {
+            return isset($campPriceInclude['id']) && in_array($campPriceInclude['id'], $remainIdsIncludes);
         });
 
         $remainIncludes = $remainIncludes->mapWithKeys(function ($campPriceInclude, $key) {
@@ -167,13 +187,13 @@ class CampController extends Controller
         //Расписание - Обучение
         $currentCampEducations = CampScheduleEducation::all();
 
-        $newCampEducations = array_filter($request->campEducations, function($campEducation){
+        $newCampEducations = array_filter($request->campEducations ?? [], function($campEducation){
             return !isset($campEducation['id']);
         });
 
         $idsCampEducations = array_map(function ($campEducation){
             return $campEducation['id'];
-        }, array_filter($request->campEducations, function($campEducation){
+        }, array_filter($request->campEducations ?? [], function($campEducation){
             return isset($campEducation['id']);
         }));
 
@@ -189,8 +209,8 @@ class CampController extends Controller
             return $campEducation->id;
         } )->toArray();
 
-        $remainCampEducations = array_filter($request->campEducations, function ($campEducation) use($remainIdsEducations) {
-            return in_array($campEducation['id'], $remainIdsEducations);
+        $remainCampEducations = array_filter($request->campEducations ?? [], function ($campEducation) use($remainIdsEducations) {
+            return isset($campEducation['id']) && in_array($campEducation['id'], $remainIdsEducations);
         });
 
         $remainEducations = $remainEducations->mapWithKeys(function ($campEducation, $key) {
@@ -218,13 +238,13 @@ class CampController extends Controller
         //Расписание - Еда
         $currentCampMeals = CampScheduleMeal::all();
 
-        $newCampMeals = array_filter($request->campMeals, function($campMeal){
+        $newCampMeals = array_filter($request->campMeals ?? [], function($campMeal){
             return !isset($campMeal['id']);
         });
 
         $idsCampMeals = array_map(function ($campMeal){
             return $campMeal['id'];
-        }, array_filter($request->campMeals, function($campMeal){
+        }, array_filter($request->campMeals ?? [], function($campMeal){
             return isset($campMeal['id']);
         }));
 
@@ -240,8 +260,8 @@ class CampController extends Controller
             return $campMeal->id;
         } )->toArray();
 
-        $remainCampMeals = array_filter($request->campMeals, function ($campMeal) use($remainIdsMeals) {
-            return in_array($campMeal['id'], $remainIdsMeals);
+        $remainCampMeals = array_filter($request->campMeals ?? [], function ($campMeal) use($remainIdsMeals) {
+            return isset($campMeal['id']) && in_array($campMeal['id'], $remainIdsMeals);
         });
 
         $remainMeals = $remainMeals->mapWithKeys(function ($campMeal, $key) {
@@ -269,13 +289,13 @@ class CampController extends Controller
         //Расписание - Активности
         $currentCampActivities = CampScheduleActivity::all();
 
-        $newCampActivities = array_filter($request->campActivities, function($campActivity){
+        $newCampActivities = array_filter($request->campActivities ?? [], function($campActivity){
             return !isset($campActivity['id']);
         });
 
         $idsCampActivities = array_map(function ($campActivity){
             return $campActivity['id'];
-        }, array_filter($request->campActivities, function($campActivity){
+        }, array_filter($request->campActivities ?? [], function($campActivity){
             return isset($campActivity['id']);
         }));
 
@@ -291,8 +311,8 @@ class CampController extends Controller
             return $campActivity->id;
         } )->toArray();
 
-        $remainCampActivities = array_filter($request->campActivities, function ($campActivity) use($remainIdsActivities) {
-            return in_array($campActivity['id'], $remainIdsActivities);
+        $remainCampActivities = array_filter($request->campActivities ?? [], function ($campActivity) use($remainIdsActivities) {
+            return isset($campActivity['id']) && in_array($campActivity['id'], $remainIdsActivities);
         });
 
         $remainActivities = $remainActivities->mapWithKeys(function ($campActivity, $key) {
@@ -320,13 +340,13 @@ class CampController extends Controller
         //Блоки о Лагере
         $currentCampFeatures = CampAboutFeature::all();
 
-        $newCampFeatures = array_filter($request->campFeatures, function($campFeature){
+        $newCampFeatures = array_filter($request->campFeatures ?? [], function($campFeature){
             return !isset($campFeature['id']);
         });
 
         $idsCampFeatures = array_map(function ($campFeature){
             return $campFeature['id'];
-        }, array_filter($request->campFeatures, function($campFeature){
+        }, array_filter($request->campFeatures ?? [], function($campFeature){
             return isset($campFeature['id']);
         }));
 
@@ -342,8 +362,8 @@ class CampController extends Controller
             return $campFeature->id;
         } )->toArray();
 
-        $remainCampFeatures = array_filter($request->campFeatures, function ($campFeature) use($remainIdsFeatures) {
-            return in_array($campFeature['id'], $remainIdsFeatures);
+        $remainCampFeatures = array_filter($request->campFeatures ?? [], function ($campFeature) use($remainIdsFeatures) {
+            return isset($campFeature['id']) && in_array($campFeature['id'], $remainIdsFeatures);
         });
 
         $remainFeature = $remainFeature->mapWithKeys(function ($campFeature, $key) {
@@ -374,10 +394,11 @@ class CampController extends Controller
                     $filePath = "{$dir}/{$name}.jpg";
                     Functions::createWebp($filePath);
                     $newCampFeature['features_image'] = $filePath;
-                    CampAboutFeature::create($newCampFeature);
+                    $feature = CampAboutFeature::create($newCampFeature);
                 } else {
-                    CampAboutFeature::create($newCampFeature);
+                    $feature = CampAboutFeature::create($newCampFeature);
                 }
+                $feature->items()->createMany($newCampFeature['items'] ?? []);
             }
         }
 
@@ -519,15 +540,22 @@ class CampController extends Controller
 
     public function locationSliderEditUpdate(Request $request)
     {
+        $this->validateLists($request, ['slider' => 'camp_location_sliders']);
+
+        return DB::transaction(fn () => $this->updateLocationSliders($request));
+    }
+
+    private function updateLocationSliders(Request $request)
+    {
         $currentLocationSliders = CampLocationSlider::all();
 
-        $newLocationSliders = array_filter($request->slider, function($slider){
+        $newLocationSliders = array_filter($request->slider ?? [], function($slider){
             return !isset($slider['id']);
         });
 
         $idsLocationSliders = array_map(function ($slider){
             return $slider['id'];
-        }, array_filter($request->slider, function($slider){
+        }, array_filter($request->slider ?? [], function($slider){
             return isset($slider['id']);
         }));
 
@@ -543,8 +571,8 @@ class CampController extends Controller
             return $slider->id;
         } )->toArray();
 
-        $remainLocationSliders = array_filter($request->slider, function ($slider) use($remainIds) {
-            return in_array($slider['id'], $remainIds);
+        $remainLocationSliders = array_filter($request->slider ?? [], function ($slider) use($remainIds) {
+            return isset($slider['id']) && in_array($slider['id'], $remainIds);
         });
 
         $remainLocSliders = $remainLocSliders->mapWithKeys(function ($slider, $key) {
@@ -553,7 +581,7 @@ class CampController extends Controller
 
         if(count($removedLocationSliders)) {
             foreach ($removedLocationSliders as $removedLocationSlider) {
-                if(File::exists($removedLocationSlider->image_prev)) {
+                if($removedLocationSlider->image_prev && File::exists($removedLocationSlider->image_prev)) {
                     $fileJpg = $removedLocationSlider->image_prev;
                     $fileName = basename($removedLocationSlider->image_prev, '.jpg');
                     $fileWebp = 'images/camp/location/'.$fileName.'.webp';
@@ -624,6 +652,13 @@ class CampController extends Controller
     }
 
     public function gallerySliderUpdate(Request $request)
+    {
+        $this->validateLists($request, ['hiddenSliders' => 'camp_gallery_sliders']);
+
+        return DB::transaction(fn () => $this->updateGallerySliders($request));
+    }
+
+    private function updateGallerySliders(Request $request)
     {
         $firstSlider = CampGallerySlider::where('id', 1)->first();
         $secondSlider = CampGallerySlider::where('id', 2)->first();
@@ -850,84 +885,104 @@ class CampController extends Controller
 
 
 
-        if(isset($request->hiddenSliders) and count($request->hiddenSliders) > 0) {
-            $currentHiddenSliders = CampGallerySlider::where('id', '>', 5)->get();
+        $currentHiddenSliders = CampGallerySlider::where('id', '>', 5)->get();
 
-            $newHiddenSliders = array_filter($request->hiddenSliders, function($slider){
-                return !isset($slider['id']);
-            });
+        $newHiddenSliders = array_filter($request->hiddenSliders ?? [], function($slider){
+            return !isset($slider['id']);
+        });
 
-            $idsHiddenSliders = array_map(function ($slider){
-                return $slider['id'];
-            }, array_filter($request->hiddenSliders, function($slider){
-                return isset($slider['id']);
-            }));
+        $idsHiddenSliders = array_map(function ($slider){
+            return $slider['id'];
+        }, array_filter($request->hiddenSliders ?? [], function($slider){
+            return isset($slider['id']);
+        }));
 
-            $removedHiddenSliders = $currentHiddenSliders->filter(function($slider) use($idsHiddenSliders) {
-                return !in_array($slider->id, $idsHiddenSliders);
-            });
+        $removedHiddenSliders = $currentHiddenSliders->filter(function($slider) use($idsHiddenSliders) {
+            return !in_array($slider->id, $idsHiddenSliders);
+        });
 
-            $remainHidSliders = $currentHiddenSliders->filter(function($slider) use($idsHiddenSliders) {
-                return in_array($slider->id, $idsHiddenSliders);
-            });
+        $remainHidSliders = $currentHiddenSliders->filter(function($slider) use($idsHiddenSliders) {
+            return in_array($slider->id, $idsHiddenSliders);
+        });
 
-            $remainIdsHidSliders = $remainHidSliders->map(function ($slider) {
-                return $slider->id;
-            } )->toArray();
+        $remainIdsHidSliders = $remainHidSliders->map(function ($slider) {
+            return $slider->id;
+        } )->toArray();
 
-            $remainHiddenSliders = array_filter($request->hiddenSliders, function ($slider) use($remainIdsHidSliders) {
-                return in_array($slider['id'], $remainIdsHidSliders);
-            });
+        $remainHiddenSliders = array_filter($request->hiddenSliders ?? [], function ($slider) use($remainIdsHidSliders) {
+            return isset($slider['id']) && in_array($slider['id'], $remainIdsHidSliders);
+        });
 
-            $remainHidSliders = $remainHidSliders->mapWithKeys(function ($slider, $key) {
-                return [$slider->id => $slider];
-            });
+        $remainHidSliders = $remainHidSliders->mapWithKeys(function ($slider, $key) {
+            return [$slider->id => $slider];
+        });
 
-            if(count($removedHiddenSliders)) {
-                foreach ($removedHiddenSliders as $removedHiddenSlider) {
-                    if(File::exists($removedHiddenSlider->image_big)) {
-                        $fileHiddenSlider = $removedHiddenSlider->image_big;
-                        File::delete($fileHiddenSlider);
-                    }
-                    CampGallerySlider::destroy($removedHiddenSlider->id);
+        if(count($removedHiddenSliders)) {
+            foreach ($removedHiddenSliders as $removedHiddenSlider) {
+                if($removedHiddenSlider->image_big && File::exists($removedHiddenSlider->image_big)) {
+                    $fileHiddenSlider = $removedHiddenSlider->image_big;
+                    File::delete($fileHiddenSlider);
                 }
+                CampGallerySlider::destroy($removedHiddenSlider->id);
             }
+        }
 
-            if(count($newHiddenSliders)) {
-                foreach ($newHiddenSliders as $newHiddenSlider) {
-                    if(array_key_exists('image_big', $newHiddenSlider)){
-                        $imageHiddenSlider = $newHiddenSlider['image_big']->store('images/camp/gallery');
-                        $dirHiddenSlider = pathinfo($imageHiddenSlider, PATHINFO_DIRNAME);
-                        $nameHiddenSlider = pathinfo($imageHiddenSlider, PATHINFO_FILENAME);
-                        $filePathHiddenSlider = "{$dirHiddenSlider}/{$nameHiddenSlider}.jpg";
-                        $newHiddenSlider['image_big'] = $filePathHiddenSlider;
-                        CampGallerySlider::create($newHiddenSlider);
-                    } else {
-                        CampGallerySlider::create($newHiddenSlider);
-                    }
-                }
-            }
-
-            if(count($remainHiddenSliders)) {
-                foreach ($remainHiddenSliders as $slider) {
-                    if (array_key_exists('image_big', $slider)) {
-                        $image = $slider['image_big']->store('images/camp/gallery');
-                        $dir = pathinfo($image, PATHINFO_DIRNAME);
-                        $name = pathinfo($image, PATHINFO_FILENAME);
-                        $filePath = "{$dir}/{$name}.jpg";
-                        $slider['image_big'] = $filePath;
-                        $remainHidSliders[$slider['id']]->update($slider);
-                    } else {
-                        $remainHidSliders[$slider['id']]->update($slider);
-                    }
+        if(count($newHiddenSliders)) {
+            foreach ($newHiddenSliders as $newHiddenSlider) {
+                if(array_key_exists('image_big', $newHiddenSlider)){
+                    $imageHiddenSlider = $newHiddenSlider['image_big']->store('images/camp/gallery');
+                    $dirHiddenSlider = pathinfo($imageHiddenSlider, PATHINFO_DIRNAME);
+                    $nameHiddenSlider = pathinfo($imageHiddenSlider, PATHINFO_FILENAME);
+                    $filePathHiddenSlider = "{$dirHiddenSlider}/{$nameHiddenSlider}.jpg";
+                    $newHiddenSlider['image_big'] = $filePathHiddenSlider;
+                    CampGallerySlider::create($newHiddenSlider);
+                } else {
+                    CampGallerySlider::create($newHiddenSlider);
                 }
             }
         }
 
-
+        if(count($remainHiddenSliders)) {
+            foreach ($remainHiddenSliders as $slider) {
+                if (array_key_exists('image_big', $slider)) {
+                    $image = $slider['image_big']->store('images/camp/gallery');
+                    $dir = pathinfo($image, PATHINFO_DIRNAME);
+                    $name = pathinfo($image, PATHINFO_FILENAME);
+                    $filePath = "{$dir}/{$name}.jpg";
+                    $slider['image_big'] = $filePath;
+                    $remainHidSliders[$slider['id']]->update($slider);
+                } else {
+                    $remainHidSliders[$slider['id']]->update($slider);
+                }
+            }
+        }
 
         return redirect()->route('admin.campGallerySlider');
     }
 
 
+    private function validateLists(Request $request, array $lists, array $extraRules = []): void
+    {
+        $rules = $extraRules;
+        $messages = [];
+
+        foreach ($lists as $name => $table) {
+            $rules[$name] = ['nullable', 'array'];
+            $rules[$name.'.*'] = ['array'];
+            $rules[$name.'.*.id'] = [
+                'bail',
+                'nullable',
+                'integer',
+                'min:'.($name === 'hiddenSliders' ? 6 : 1),
+                Rule::exists($table, 'id'),
+            ];
+            $messages[$name.'.array'] = 'Не удалось распознать список. Обновите страницу.';
+            $messages[$name.'.*.array'] = 'Не удалось распознать строку списка. Обновите страницу.';
+            $messages[$name.'.*.id.integer'] = 'Не удалось распознать элемент списка. Обновите страницу.';
+            $messages[$name.'.*.id.min'] = 'Недопустимый элемент списка. Обновите страницу.';
+            $messages[$name.'.*.id.exists'] = 'Один из элементов уже удалён. Обновите страницу.';
+        }
+
+        $request->validate($rules, $messages);
+    }
 }

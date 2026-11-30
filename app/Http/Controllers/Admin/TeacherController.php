@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 
 class TeacherController extends Controller
 {
@@ -131,6 +132,9 @@ class TeacherController extends Controller
             'name' => ['required'],
             'rank' => ['required'],
             'order' => ['required'],
+            'achievement' => ['nullable', 'array'],
+            'achievement.*' => ['array'],
+            'achievement.*.id' => ['bail', 'nullable', 'integer', Rule::exists('teacher_achievements', 'id')->where('teacher_id', $id)],
         ];
 
         $messages = [
@@ -141,8 +145,19 @@ class TeacherController extends Controller
 
 
 
-        $request->validate($rules, $messages);
-        $teacher = Teacher::find($id);
+        $request->validate($rules, array_merge($messages, [
+            'achievement.array' => 'Не удалось распознать список достижений. Обновите страницу.',
+            'achievement.*.array' => 'Не удалось распознать строку достижения. Обновите страницу.',
+            'achievement.*.id.integer' => 'Не удалось распознать достижение. Обновите страницу.',
+            'achievement.*.id.exists' => 'Достижение не найдено у этого преподавателя. Обновите страницу.',
+        ]));
+
+        return DB::transaction(fn () => $this->updateTeacher($request, $id));
+    }
+
+    private function updateTeacher(Request $request, string $id)
+    {
+        $teacher = Teacher::findOrFail($id);
         $data = $request->all();
 
         //dd($data);
@@ -186,23 +201,23 @@ class TeacherController extends Controller
             $data['camp_image'] = $request->file('camp_image')->store('images/news');
         }
 
-            $teacher->update($data);
+        $teacher->update($data);
 
-            Functions::createWebp($teacher->image);
+        Functions::createWebp($teacher->image);
 
-            if(isset($teacher->camp_image)) {
-                Functions::createWebp($teacher->camp_image);
-            }
+        if(isset($teacher->camp_image)) {
+            Functions::createWebp($teacher->camp_image);
+        }
 
         $currentTeacherAchievements = TeacherAchievement::where('teacher_id', $id)->get();
 
-        $newTeacherAchievements = array_filter($request->achievement, function($teacherAchievement){
+        $newTeacherAchievements = array_filter($request->achievement ?? [], function($teacherAchievement){
             return !isset($teacherAchievement['id']);
         });
 
         $idsTeacherAchievements = array_map(function ($teacherAchievement){
             return $teacherAchievement['id'];
-        }, array_filter($request->achievement, function($teacherAchievement){
+        }, array_filter($request->achievement ?? [], function($teacherAchievement){
             return isset($teacherAchievement['id']);
         }));
 
@@ -218,8 +233,8 @@ class TeacherController extends Controller
             return $teacherAchievement->id;
         } )->toArray();
 
-        $remainTeacherAchievements = array_filter($request->achievement, function ($teacherAchievement) use($remainIdsAchievements) {
-            return in_array($teacherAchievement['id'], $remainIdsAchievements);
+        $remainTeacherAchievements = array_filter($request->achievement ?? [], function ($teacherAchievement) use($remainIdsAchievements) {
+            return isset($teacherAchievement['id']) && in_array($teacherAchievement['id'], $remainIdsAchievements);
         });
 
         $remainAchievements = $remainAchievements->mapWithKeys(function ($teacherAchievement, $key) {
@@ -253,8 +268,8 @@ class TeacherController extends Controller
             }
         }
 
-            return redirect()->route('admin.teachers')->with('success', 'Данные преподавателя обновлены');
-        }
+        return redirect()->route('admin.teachers')->with('success', 'Данные преподавателя обновлены');
+    }
 
 
     /**

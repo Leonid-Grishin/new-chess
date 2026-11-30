@@ -1,3 +1,5 @@
+import {getNextListIndex} from "./list-index.js";
+
 $('.nav-sidebar a').each(function(){
   let location = window.location.protocol + '//' + window.location.host + '/admin/' + window.location.pathname.split("/")[2];
   let locationMain = window.location.protocol + '//' + window.location.host +  window.location.pathname;
@@ -86,7 +88,7 @@ const addCampPriceCardButton = document.querySelector('.camp-add-price-card-butt
 if (addCampPriceCardButton) {
 
   addCampPriceCardButton.addEventListener('click', () => {
-    let countCampPriceCards = document.querySelectorAll('.camp-price-card-list').length;
+    let countCampPriceCards = getNextListIndex('campPrices');
     let template = document.querySelector('.camp-price-card-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
       event.target.parentElement.parentElement.remove();
@@ -112,7 +114,7 @@ const addCampPriceIncludeButton = document.querySelector('.camp-add-price-includ
 
 if(addCampPriceIncludeButton) {
   addCampPriceIncludeButton.addEventListener('click', () => {
-    let countCampPriceIncludes = document.querySelectorAll('.camp-price-include-item').length;
+    let countCampPriceIncludes = getNextListIndex('campPriceIncludes');
     let template = document.querySelector('.camp-price-include-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
       event.target.parentElement.parentElement.remove();
@@ -132,7 +134,7 @@ const addTeacherAchievementButton = document.querySelector('.add-teacher-achieve
 if(addTeacherAchievementButton) {
   addTeacherAchievementButton.addEventListener('click', () => {
 
-    let countTeacherAchievements = document.querySelectorAll('.achievement-container').length;
+    let countTeacherAchievements = getNextListIndex('achievement');
     let template = document.querySelector('.teacher-achievement-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
       event.target.parentElement.parentElement.remove();
@@ -151,7 +153,7 @@ if(addTeacherAchievementButton) {
 const addScheduleEducationButton = document.querySelector('.camp-add-education');
 if (addScheduleEducationButton) {
   addScheduleEducationButton.addEventListener('click', () => {
-    let countScheduleEducations = document.querySelectorAll('.camp-education-item').length;
+    let countScheduleEducations = getNextListIndex('campEducations');
     let template = document.querySelector('.camp-schedule-education-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
       event.target.parentElement.parentElement.remove();
@@ -171,7 +173,7 @@ if (addScheduleEducationButton) {
 const addScheduleMealsButton = document.querySelector('.camp-add-meals');
 if (addScheduleMealsButton) {
   addScheduleMealsButton.addEventListener('click', () => {
-    let countScheduleMeals = document.querySelectorAll('.camp-meals-item').length;
+    let countScheduleMeals = getNextListIndex('campMeals');
 
     let template = document.querySelector('.camp-schedule-meals-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
@@ -192,7 +194,7 @@ if (addScheduleMealsButton) {
 const addScheduleActivityButton = document.querySelector('.camp-add-activity');
 if (addScheduleActivityButton) {
   addScheduleActivityButton.addEventListener('click', () => {
-    let countScheduleActivities = document.querySelectorAll('.camp-activity-item').length;
+    let countScheduleActivities = getNextListIndex('campActivities');
     let template = document.querySelector('.camp-schedule-activity-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
       event.target.parentElement.parentElement.remove();
@@ -240,14 +242,14 @@ function AddCampFeatureItemsTemplate(e) {
     event.target.parentElement.parentElement.remove();
   });
 
-  let countCampFeatureItems = e.target.parentElement.querySelectorAll('.camp-feature-items-wrapper').length;
-  let numberFeature = e.target.parentElement.parentElement.querySelector('.camp-feature-item-number').dataset.campfeaturenumber;
+  let numberFeature = e.currentTarget.parentElement.parentElement.querySelector('.camp-feature-item-number').dataset.campfeaturenumber;
+  let countCampFeatureItems = getNextListIndex(`campFeatures[${numberFeature}][items]`, e.currentTarget.parentElement);
 
   itemTemplate.querySelector('.camp-feature-item__id__input').name = "campFeatures[" + (numberFeature) + "][items][" + (countCampFeatureItems) + "][id]";
   itemTemplate.querySelector('.camp-feature-item__order__input').name = "campFeatures[" + (numberFeature) + "][items][" + (countCampFeatureItems) + "][order]";
   itemTemplate.querySelector('.camp-feature-item__title__input').name = "campFeatures[" + (numberFeature) + "][items][" + (countCampFeatureItems) + "][title]";
 
-  e.target.parentElement.appendChild(itemTemplate);
+  e.currentTarget.parentElement.appendChild(itemTemplate);
 }
 
 let addCampFeatureItemButtons = document.querySelectorAll('.camp-add-feature-items');
@@ -261,7 +263,7 @@ if (addCampFeatureItemButtons.length > 0) {
 const addCampFeatureButton = document.querySelector('.camp-add-features');
 if (addCampFeatureButton) {
   addCampFeatureButton.addEventListener('click', () => {
-    let countCampFeatures = document.querySelectorAll('.camp-features-item').length;
+    let countCampFeatures = getNextListIndex('campFeatures');
     let template = document.querySelector('.camp-feature-template').content.cloneNode(true);
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
       event.target.parentElement.parentElement.remove();
@@ -311,7 +313,7 @@ const addSliderLocationButton = document.querySelector('.camp-add-location-slide
 if(addSliderLocationButton) {
   addSliderLocationButton.addEventListener('click', () => {
 
-    let countSliders = document.querySelectorAll('.location-slider__wrapper').length;
+    let countSliders = getNextListIndex('slider');
     let template = document.querySelector('.location-slider__template').content.cloneNode(true);
 
     template.querySelector('.button-delete__second-level').addEventListener('click', (event)=>{
@@ -373,8 +375,12 @@ if(campGallerySlidersElements.length > 0){
 const addCampHiddenSliderButton = document.querySelector('.camp-hidden-slider-add-button');
 if(addCampHiddenSliderButton) {
   addCampHiddenSliderButton.addEventListener('click', () => {
-    let countHiddenSliders = document.querySelectorAll('.camp-hidden-slider__wrapper').length;
+    let countHiddenSliders = getNextListIndex('hiddenSliders');
     let template = document.querySelector('.camp-hidden-slider__template').content.cloneNode(true);
+
+    template.querySelector('.button-delete__second-level').addEventListener('click', (event) => {
+      event.target.parentElement.parentElement.remove();
+    });
 
     template.querySelector('.camp-hidden-slider__input-id').name = "hiddenSliders[" + (countHiddenSliders) + "][id]";
     template.querySelector('.camp-hidden-slider__input-order').name = "hiddenSliders[" + (countHiddenSliders) + "][order]";
