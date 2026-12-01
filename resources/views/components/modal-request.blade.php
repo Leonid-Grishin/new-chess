@@ -10,20 +10,21 @@
             <form class="modal-request__form request-form request-form--request request-form--modal request-form--dark" method="post" action="{{ route('api.request') }}" data-name="">
 
                 @csrf
+                <x-request-honeypot />
 
                 <div class="request-form__input-wrapper">
                     <label class="request-form__label" for="modal-request-input-name">Ваше имя</label>
                     <input class="request-form__input" type="text" name="name" placeholder="Введите ваше имя"
-                           id="modal-request-input-name" required>
+                           id="modal-request-input-name" maxlength="45" required>
                 </div>
                 <div class="request-form__input-wrapper">
                     <label class="request-form__label" for="modal-request-input-phone">Ваш телефон</label>
                     <input class="request-form__input" type="text" name="phone" placeholder="+7(___)___-__-__"
-                           id="modal-request-input-phone" required>
+                           id="modal-request-input-phone" maxlength="45" required>
                 </div>
                 <button class="request-form__button button button--primary" type="submit">@if(Route::currentRouteName() !== 'camp') Записаться на занятие @else Перезвоните мне @endif</button>
                 <label class="request-form__policy-control">
-                    <input class="visually-hidden request-form__policy-control-input" type="checkbox" name="agreement" value="1" checked required>
+                    <input class="visually-hidden request-form__policy-control-input" type="checkbox" name="agreement" value="1" required>
                     <span class="request-form__policy-control-checkbox"></span>
                     <span class="request-form__policy-control-label">Заполняя форму я даю согласие на&nbsp;бработку персональных данных</span>
                 </label>
