@@ -30,7 +30,7 @@
             </dl>
             <picture class="school-offline__image-wrapper">
                 <source srcset="images/school/{{$schoolGoal->image}}.webp" type="image/webp" width="1520" height="592">
-                <img class="school-offline__image" src="images/school/{{$schoolGoal->image}}.jpg" alt="{{$schoolGoal->alt}}" width="1520" height="592">
+                <img class="school-offline__image" src="images/school/{{$schoolGoal->image}}.jpg" alt="{{$schoolGoal->image_alt}}" width="1520" height="592">
             </picture>
             {!! $schoolGoal->text !!}
         </section>

@@ -8,14 +8,23 @@ use App\Models\SchoolGoal;
 use App\Models\SchoolSlider;
 use App\Models\StudentGroup;
 use App\Models\StudentGroupItem;
-use App\Src\Functions;
+use App\Services\NamedImageStorage;
+use App\Services\PromoImageStorage;
+use App\Services\SchoolGalleryImageStorage;
+use App\Services\SchoolImageStorage;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 
 class SchoolController extends Controller
 {
+    public function __construct(
+        private PromoImageStorage $promoImages,
+        private SchoolGalleryImageStorage $galleryImages,
+        private SchoolImageStorage $schoolImages,
+    ) {
+    }
+
     /**
      * Страница «Школа» в админке.
      */
@@ -65,10 +74,12 @@ class SchoolController extends Controller
     {
         $validated = $request->validate([
             'image' => [
+                'bail',
                 'required',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:png',
+                'extensions:png',
+                'max:5120',
             ],
             'image_alt' => [
                 'nullable',
@@ -89,21 +100,17 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages('png'));
 
-        $imageName = $this->saveImage(
-            $request->file('image'),
-            'promos',
-            'promo'
-        );
-
-        Promo::create([
-            'image' => $imageName,
-            'image_alt' => $validated['image_alt'] ?? null,
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? 0,
-        ]);
+        $this->saveWithImages($request, $this->promoImages, ['image'], function (array $names) use ($validated) {
+            Promo::create([
+                'image' => $names['image'],
+                'image_alt' => $validated['image_alt'] ?? null,
+                'title' => $validated['title'],
+                'description' => $validated['description'] ?? null,
+                'sort_order' => $validated['sort_order'] ?? 0,
+            ]);
+        });
 
         return back()->with(
             'success',
@@ -117,10 +124,12 @@ class SchoolController extends Controller
     ) {
         $validated = $request->validate([
             'image' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:png',
+                'extensions:png',
+                'max:5120',
             ],
             'image_alt' => [
                 'nullable',
@@ -141,25 +150,19 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages('png'));
 
-        $promo->fill([
-            'image_alt' => $validated['image_alt'] ?? null,
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? 0,
-        ]);
-
-        if ($request->hasFile('image')) {
-            $promo->image = $this->saveImage(
-                $request->file('image'),
-                'promos',
-                'promo',
-                $promo->image
-            );
-        }
-
-        $promo->save();
+        $this->saveWithImages($request, $this->promoImages, ['image'], function (array $names, array &$old) use ($validated, $promo) {
+            $promo = Promo::lockForUpdate()->findOrFail($promo->id);
+            $promo->fill([
+                'image_alt' => $validated['image_alt'] ?? null,
+                'title' => $validated['title'],
+                'description' => $validated['description'] ?? null,
+                'sort_order' => $validated['sort_order'] ?? 0,
+            ]);
+            $this->replaceImages($promo, $names, $this->promoImages, $old);
+            $promo->saveOrFail();
+        });
 
         return back()->with(
             'success',
@@ -169,14 +172,7 @@ class SchoolController extends Controller
 
     public function destroyPromo(Promo $promo)
     {
-        if ($promo->image) {
-            $this->deleteImage(
-                $promo->image,
-                'promos'
-            );
-        }
-
-        $promo->delete();
+        $this->deleteWithImages($promo, $this->promoImages, ['image']);
 
         return back()->with(
             'success',
@@ -197,24 +193,14 @@ class SchoolController extends Controller
             true
         );
 
-        $imageName = $this->saveImage(
-            $request->file('image'),
-            'school/gallery',
-            'school_slider'
-        );
-
-        $imageBigName = $this->saveImage(
-            $request->file('image_big'),
-            'school/gallery',
-            'school_slider_big'
-        );
-
-        SchoolSlider::create([
-            'image' => $imageName,
-            'image_big' => $imageBigName,
-            'image_alt' => $validated['image_alt'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? 0,
-        ]);
+        $this->saveWithImages($request, $this->galleryImages, ['image', 'image_big'], function (array $names) use ($validated) {
+            SchoolSlider::create([
+                'image' => $names['image'],
+                'image_big' => $names['image_big'],
+                'image_alt' => $validated['image_alt'] ?? null,
+                'sort_order' => $validated['sort_order'] ?? 0,
+            ]);
+        });
 
         return back()->with(
             'success',
@@ -228,30 +214,15 @@ class SchoolController extends Controller
     ) {
         $validated = $this->validateSchoolSlider($request);
 
-        $schoolSlider->fill([
-            'image_alt' => $validated['image_alt'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? 0,
-        ]);
-
-        if ($request->hasFile('image')) {
-            $schoolSlider->image = $this->saveImage(
-                $request->file('image'),
-                'school/gallery',
-                'school_slider',
-                $schoolSlider->image
-            );
-        }
-
-        if ($request->hasFile('image_big')) {
-            $schoolSlider->image_big = $this->saveImage(
-                $request->file('image_big'),
-                'school/gallery',
-                'school_slider_big',
-                $schoolSlider->image_big
-            );
-        }
-
-        $schoolSlider->save();
+        $this->saveWithImages($request, $this->galleryImages, ['image', 'image_big'], function (array $names, array &$old) use ($validated, $schoolSlider) {
+            $schoolSlider = SchoolSlider::lockForUpdate()->findOrFail($schoolSlider->id);
+            $schoolSlider->fill([
+                'image_alt' => $validated['image_alt'] ?? null,
+                'sort_order' => $validated['sort_order'] ?? 0,
+            ]);
+            $this->replaceImages($schoolSlider, $names, $this->galleryImages, $old);
+            $schoolSlider->saveOrFail();
+        });
 
         return back()->with(
             'success',
@@ -262,21 +233,7 @@ class SchoolController extends Controller
     public function destroySchoolSlider(
         SchoolSlider $schoolSlider
     ) {
-        if ($schoolSlider->image) {
-            $this->deleteImage(
-                $schoolSlider->image,
-                'school/gallery'
-            );
-        }
-
-        if ($schoolSlider->image_big) {
-            $this->deleteImage(
-                $schoolSlider->image_big,
-                'school/gallery'
-            );
-        }
-
-        $schoolSlider->delete();
+        $this->deleteWithImages($schoolSlider, $this->galleryImages, ['image', 'image_big']);
 
         return back()->with(
             'success',
@@ -290,16 +247,20 @@ class SchoolController extends Controller
     ): array {
         return $request->validate([
             'image' => [
+                'bail',
                 $imageRequired ? 'required' : 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_big' => [
+                'bail',
                 $imageRequired ? 'required' : 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_alt' => [
                 'nullable',
@@ -311,7 +272,7 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages());
     }
 
     /*
@@ -337,41 +298,31 @@ class SchoolController extends Controller
                 'string',
             ],
             'image' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_alt' => [
                 'nullable',
                 'string',
                 'max:255',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        $schoolGoal = SchoolGoal::first();
-
-        if (!$schoolGoal) {
-            $schoolGoal = new SchoolGoal();
-        }
-
-        $schoolGoal->fill([
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'text' => $validated['text'] ?? null,
-            'image_alt' => $validated['image_alt'] ?? null,
-        ]);
-
-        if ($request->hasFile('image')) {
-            $schoolGoal->image = $this->saveImage(
-                $request->file('image'),
-                'school',
-                'school_goal',
-                $schoolGoal->image
-            );
-        }
-
-        $schoolGoal->save();
+        $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names, array &$old) use ($validated) {
+            $schoolGoal = SchoolGoal::lockForUpdate()->first() ?? new SchoolGoal();
+            $schoolGoal->fill([
+                'title' => $validated['title'],
+                'description' => $validated['description'] ?? null,
+                'text' => $validated['text'] ?? null,
+                'image_alt' => $validated['image_alt'] ?? null,
+            ]);
+            $this->replaceImages($schoolGoal, $names, $this->schoolImages, $old);
+            $schoolGoal->saveOrFail();
+        });
 
         return back()->with(
             'success',
@@ -398,10 +349,12 @@ class SchoolController extends Controller
     {
         $validated = $request->validate([
             'image' => [
+                'bail',
                 'required',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_alt' => [
                 'nullable',
@@ -432,29 +385,16 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        DB::transaction(function () use (
-            $request,
-            $validated
-        ) {
-            $imageName = $this->saveImage(
-                $request->file('image'),
-                'school',
-                'student_group'
-            );
-
+        $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names) use ($validated) {
             $studentGroup = StudentGroup::create([
-                'image' => $imageName,
+                'image' => $names['image'],
                 'image_alt' => $validated['image_alt'] ?? null,
                 'title' => $validated['title'],
                 'sort_order' => $validated['sort_order'] ?? 0,
             ]);
-
-            $this->saveStudentGroupItems(
-                $studentGroup,
-                $validated['items'] ?? []
-            );
+            $this->saveStudentGroupItems($studentGroup, $validated['items'] ?? []);
         });
 
         return back()->with(
@@ -472,10 +412,12 @@ class SchoolController extends Controller
     ) {
         $validated = $request->validate([
             'image' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_alt' => [
                 'nullable',
@@ -511,34 +453,18 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        DB::transaction(function () use (
-            $request,
-            $validated,
-            $studentGroup
-        ) {
+        $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names, array &$old) use ($validated, $studentGroup) {
+            $studentGroup = StudentGroup::lockForUpdate()->findOrFail($studentGroup->id);
             $studentGroup->fill([
                 'image_alt' => $validated['image_alt'] ?? null,
                 'title' => $validated['title'],
                 'sort_order' => $validated['sort_order'] ?? 0,
             ]);
-
-            if ($request->hasFile('image')) {
-                $studentGroup->image = $this->saveImage(
-                    $request->file('image'),
-                    'school',
-                    'student_group',
-                    $studentGroup->image
-                );
-            }
-
-            $studentGroup->save();
-
-            $this->saveStudentGroupItems(
-                $studentGroup,
-                $validated['items'] ?? []
-            );
+            $this->replaceImages($studentGroup, $names, $this->schoolImages, $old);
+            $studentGroup->saveOrFail();
+            $this->saveStudentGroupItems($studentGroup, $validated['items'] ?? []);
         });
 
         return back()->with(
@@ -553,16 +479,7 @@ class SchoolController extends Controller
     public function destroyStudentGroup(
         StudentGroup $studentGroup
     ) {
-        DB::transaction(function () use ($studentGroup) {
-            if ($studentGroup->image) {
-                $this->deleteImage(
-                    $studentGroup->image,
-                    'school'
-                );
-            }
-
-            $studentGroup->delete();
-        });
+        $this->deleteWithImages($studentGroup, $this->schoolImages, ['image']);
 
         return back()->with(
             'success',
@@ -623,117 +540,63 @@ class SchoolController extends Controller
             ->delete();
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Работа с изображениями
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Сохраняет оригинал и WebP-версию.
-     *
-     * Например, для группы:
-     *
-     * public/images/school/student_group_uuid.jpg
-     * public/images/school/student_group_uuid.webp
-     *
-     * В БД сохраняется:
-     *
-     * student_group_uuid
-     */
-    private function saveImage(
-        $file,
-        string $directoryName,
-        string $prefix,
-        ?string $oldImageName = null
-    ): string {
-        $directory = public_path(
-            'images/' . $directoryName
-        );
-
-        if (!File::exists($directory)) {
-            File::makeDirectory(
-                $directory,
-                0755,
-                true
-            );
+    private function saveWithImages(Request $request, NamedImageStorage $images, array $fields, callable $persist): void
+    {
+        $created = [];
+        $old = [];
+        try {
+            foreach ($fields as $field) {
+                if ($request->hasFile($field)) {
+                    $created[$field] = $images->store($request->file($field));
+                }
+            }
+            $names = array_map(fn ($path) => pathinfo($path, PATHINFO_FILENAME), $created);
+            DB::transaction(function () use ($persist, $names, &$old) {
+                $persist($names, $old);
+            });
+        } catch (\Throwable $exception) {
+            foreach ($created as $path) {
+                $images->discard($path);
+            }
+            throw $exception;
         }
-
-        if ($oldImageName) {
-            $this->deleteImage(
-                $oldImageName,
-                $directoryName
-            );
+        foreach (array_unique($old) as $path) {
+            $images->deleteIfUnused($path);
         }
-
-        $extension = strtolower(
-            $file->getClientOriginalExtension()
-        );
-
-        $filename = $prefix . '_' . Str::uuid();
-
-        $originalFilename = $filename . '.' . $extension;
-
-        $file->move(
-            $directory,
-            $originalFilename
-        );
-
-        $originalPath = $directory .
-            DIRECTORY_SEPARATOR .
-            $originalFilename;
-
-        Functions::createWebp($originalPath);
-
-        $webpPath = $directory .
-            DIRECTORY_SEPARATOR .
-            $filename .
-            '.webp';
-
-        if (!File::exists($webpPath)) {
-            throw new \RuntimeException(
-                'WebP-версия изображения не была создана.'
-            );
-        }
-
-        return $filename;
     }
 
-    /**
-     * Удаляет оригинал и WebP-версию.
-     */
-    private function deleteImage(
-        string $imageName,
-        string $directoryName
-    ): void {
-        $directory = public_path(
-            'images/' . $directoryName
-        );
-
-        $imageName = basename($imageName);
-
-        $imageName = pathinfo(
-            $imageName,
-            PATHINFO_FILENAME
-        );
-
-        $extensions = [
-            'jpg',
-            'jpeg',
-            'png',
-            'webp',
-        ];
-
-        foreach ($extensions as $extension) {
-            $filePath = $directory .
-                DIRECTORY_SEPARATOR .
-                $imageName .
-                '.' .
-                $extension;
-
-            if (File::exists($filePath)) {
-                File::delete($filePath);
-            }
+    private function replaceImages(Model $record, array $names, NamedImageStorage $images, array &$old): void
+    {
+        foreach ($names as $field => $name) {
+            $old[] = $images->pathFor($record->{$field});
+            $record->{$field} = $name;
         }
+    }
+
+    private function deleteWithImages(Model $record, NamedImageStorage $images, array $fields): void
+    {
+        $paths = DB::transaction(function () use ($record, $images, $fields) {
+            $current = $record->newQuery()->lockForUpdate()->findOrFail($record->getKey());
+            $paths = array_map(fn ($field) => $images->pathFor($current->{$field}), $fields);
+            $current->delete();
+            return $paths;
+        });
+        foreach (array_unique($paths) as $path) {
+            $images->deleteIfUnused($path);
+        }
+    }
+
+    private function imageMessages(string $extension = 'jpg'): array
+    {
+        $messages = [];
+        $format = strtoupper($extension).' (.'.$extension.')';
+        foreach (['image', 'image_big'] as $field) {
+            $messages[$field.'.required'] = 'Добавьте изображение '.$format.'.';
+            $messages[$field.'.image'] = 'Загрузите изображение '.$format.'.';
+            $messages[$field.'.mimes'] = 'Допустим только формат '.$format.'.';
+            $messages[$field.'.extensions'] = 'Требуется расширение .'.$extension.'.';
+            $messages[$field.'.max'] = 'Максимальный размер изображения — 5 МБ.';
+        }
+        return $messages;
     }
 }

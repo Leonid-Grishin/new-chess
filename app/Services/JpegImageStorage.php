@@ -12,11 +12,12 @@ use Throwable;
 abstract class JpegImageStorage
 {
     protected string $directory;
+    protected string $extension = 'jpg';
     protected array $alternativeExtensions = [];
 
     public function store(UploadedFile $file): string
     {
-        $path = $this->directory.'/'.Str::uuid().'.jpg';
+        $path = $this->directory.'/'.Str::uuid().'.'.$this->extension;
         $disk = Storage::disk('public');
 
         try {
@@ -71,7 +72,7 @@ abstract class JpegImageStorage
 
     protected function createWebp(string $source, string $destination): void
     {
-        $image = imagecreatefromjpeg($source);
+        $image = $this->readImage($source);
         if ($image === false) {
             throw new RuntimeException('Не удалось прочитать изображение.');
         }
@@ -85,6 +86,11 @@ abstract class JpegImageStorage
         }
     }
 
+    protected function readImage(string $source): \GdImage|false
+    {
+        return imagecreatefromjpeg($source);
+    }
+
     private function webpPath(string $path): string
     {
         return pathinfo($path, PATHINFO_DIRNAME).'/'.pathinfo($path, PATHINFO_FILENAME).'.webp';
@@ -96,6 +102,9 @@ abstract class JpegImageStorage
             || preg_match('~\Aimages/camp/(location/|gallery/)?([a-f0-9-]{36}|[a-z0-9]{40}|intro-[a-f0-9-]{36})\.(jpg|jpeg)\z~i', $path) === 1
             || preg_match('~\Aimages/(club/slider|club/camp|location|online)/[a-f0-9-]{36}\.jpg\z~i', $path) === 1
             || preg_match('~\Aimages/club/slider/[0-9]{10}_[a-z0-9_-]+\.jpg\z~i', $path) === 1
-            || preg_match('~\Aimages/(location/location_[12]|online/online|club/camp/camp_[12])_[a-f0-9-]{36}\.jpg\z~i', $path) === 1;
+            || preg_match('~\Aimages/(location/location_[12]|online/online|club/camp/camp_[12])_[a-f0-9-]{36}\.jpg\z~i', $path) === 1
+            || preg_match('~\Aimages/(promos|school|school/gallery)/[a-f0-9-]{36}\.jpg\z~i', $path) === 1
+            || preg_match('~\Aimages/(promos/promo|school/(school_goal|student_group)|school/gallery/school_slider(_big)?)_[a-f0-9-]{36}\.jpg\z~i', $path) === 1
+            || preg_match('~\Aimages/promos/(promo_)?[a-f0-9-]{36}\.png\z~i', $path) === 1;
     }
 }

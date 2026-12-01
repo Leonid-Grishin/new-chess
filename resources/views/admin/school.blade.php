@@ -5,6 +5,7 @@
 @section('content')
 
     <section class="content-header">
+        <p class="text-info px-3">Промоблоки: PNG (.png). Галерея, цель школы и группы учащихся: JPG (.jpg). До 5 МБ каждое изображение.</p>
 
         <div class="container-fluid">
             <h1 class="h1 text-center mb-2">Страница «Школа»</h1>
@@ -65,7 +66,7 @@
                                         class="custom-file-input"
                                         id="new_promo_image"
                                         name="image"
-                                        accept="image/jpeg,image/png,image/webp"
+                                        accept=".png"
                                 >
 
                                 <label
@@ -78,7 +79,7 @@
                             </div>
 
                             <small class="form-text text-muted">
-                                Рекомендуемый формат: PNG, 740px × 325px или 740px × 280px.
+                                PNG (.png), до 5 МБ. Рекомендуемый размер: 740px × 325px или 740px × 280px.
                             </small>
 
                             <img
@@ -246,7 +247,7 @@
                                             class="form-control-file"
                                             id="promo_image_{{ $promo->id }}"
                                             name="image"
-                                            accept="image/jpeg,image/png,image/webp"
+                                            accept=".png"
                                     >
 
                                     <small class="form-text text-muted">
@@ -396,7 +397,7 @@
                                         class="custom-file-input"
                                         id="new_school_slider_image"
                                         name="image"
-                                        accept="image/jpeg,image/png,image/webp"
+                                        accept=".jpg"
                                         required
                                 >
 
@@ -435,7 +436,7 @@
                                         class="custom-file-input"
                                         id="new_school_slider_image_big"
                                         name="image_big"
-                                        accept="image/jpeg,image/png,image/webp"
+                                        accept=".jpg"
                                         required
                                 >
 
@@ -583,7 +584,7 @@
                                             class="form-control-file"
                                             id="school_slider_image_{{ $schoolSlider->id }}"
                                             name="image"
-                                            accept="image/jpeg,image/png,image/webp"
+                                            accept=".jpg"
                                     >
 
                                     <small class="form-text text-muted">
@@ -629,7 +630,7 @@
                                             class="form-control-file"
                                             id="school_slider_image_big_{{ $schoolSlider->id }}"
                                             name="image_big"
-                                            accept="image/jpeg,image/png,image/webp"
+                                            accept=".jpg"
                                     >
 
                                     <small class="form-text text-muted">
@@ -775,7 +776,7 @@
                                     class="form-control-file"
                                     id="school_goal_image"
                                     name="image"
-                                    accept="image/jpeg,image/png,image/webp"
+                                    accept=".jpg"
                             >
 
                             <small class="form-text text-muted">
@@ -927,7 +928,7 @@
                                         class="custom-file-input"
                                         id="new_student_group_image"
                                         name="image"
-                                        accept="image/jpeg,image/png,image/webp"
+                                        accept=".jpg"
                                         required
                                 >
 
@@ -1145,7 +1146,7 @@
                                             class="form-control-file"
                                             id="student_group_image_{{ $studentGroup->id }}"
                                             name="image"
-                                            accept="image/jpeg,image/png,image/webp"
+                                            accept=".jpg"
                                     >
 
                                     <small class="form-text text-muted">
