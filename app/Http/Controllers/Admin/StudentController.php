@@ -70,7 +70,7 @@ class StudentController extends Controller
      */
     public function show($id)
     {
-        $student = Student::find($id);
+        $student = Student::findOrFail($id);
         return view('admin.students.show', ['student' => $student]);
     }
 
@@ -80,7 +80,7 @@ class StudentController extends Controller
      */
     public function edit($id)
     {
-        $student = Student::find($id);
+        $student = Student::findOrFail($id);
         return view('admin.students.edit', ['student' => $student]);
     }
 
@@ -102,7 +102,7 @@ class StudentController extends Controller
             'photo.mimes' => 'Изображение должно быть в формате jpg'
         ];
 
-        $student = Student::find($id);
+        $student = Student::findOrFail($id);
         $request->validate($rules, $messages);
         $data = $request->all();
 
@@ -136,7 +136,7 @@ class StudentController extends Controller
      */
     public function destroy($id)
     {
-        Student::destroy($id);
+        Student::findOrFail($id)->delete();
 
         Cache::forget('ratingClassic');
         Cache::forget('ratingRapid');
@@ -156,7 +156,7 @@ class StudentController extends Controller
      */
     public function destroyForever($id)
     {
-        $student = Student::onlyTrashed()->find($id);
+        $student = Student::onlyTrashed()->findOrFail($id);
         if (File::exists($student->photo) && $student->photo !== 'images/students/default-photo.jpg') {
             File::delete($student->photo);
 
@@ -169,7 +169,7 @@ class StudentController extends Controller
             }
         }
 
-        Student::onlyTrashed()->find($id)->forceDelete();
+        $student->forceDelete();
 
         return redirect()->route('admin.students')->with('success',  'Ученик удален навсегда');
     }
@@ -180,7 +180,7 @@ class StudentController extends Controller
      */
     public function restore($id)
     {
-        Student::onlyTrashed()->find($id)->restore();
+        Student::onlyTrashed()->findOrFail($id)->restore();
 
         Cache::forget('ratingClassic');
         Cache::forget('ratingRapid');

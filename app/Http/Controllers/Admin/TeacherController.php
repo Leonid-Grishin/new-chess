@@ -10,7 +10,6 @@ use App\Models\TourAdvantage;
 use App\Src\Functions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
@@ -106,19 +105,11 @@ class TeacherController extends Controller
     }
 
     /**
-     * Display the specified resource.
-     */
-    public function show(string $id): Response
-    {
-        //
-    }
-
-    /**
      * Show the form for editing the specified resource.
      */
     public function edit(string $id)
     {
-        $teacher = Teacher::find($id);
+        $teacher = Teacher::findOrFail($id);
         return view('admin.teachers.edit', ['teacher' => $teacher]);
     }
 
@@ -127,7 +118,7 @@ class TeacherController extends Controller
      */
     public function update(Request $request, string $id)
     {
-
+        $teacher = Teacher::findOrFail($id);
         $rules = [
             'name' => ['required'],
             'rank' => ['required'],
@@ -152,12 +143,12 @@ class TeacherController extends Controller
             'achievement.*.id.exists' => 'Достижение не найдено у этого преподавателя. Обновите страницу.',
         ]));
 
-        return DB::transaction(fn () => $this->updateTeacher($request, $id));
+        return DB::transaction(fn () => $this->updateTeacher($request, $teacher));
     }
 
-    private function updateTeacher(Request $request, string $id)
+    private function updateTeacher(Request $request, Teacher $teacher)
     {
-        $teacher = Teacher::findOrFail($id);
+        $id = $teacher->getKey();
         $data = $request->all();
 
         //dd($data);
@@ -277,7 +268,7 @@ class TeacherController extends Controller
      */
     public function destroy(string $id)
     {
-        $teacher = Teacher::find($id);
+        $teacher = Teacher::findOrFail($id);
         if (File::exists($teacher->image) && $teacher->image !== 'images/news/default-news.jpg') {
             File::delete($teacher->image);
 
@@ -302,7 +293,7 @@ class TeacherController extends Controller
             }
         }
 
-        Teacher::destroy($id);
+        $teacher->delete();
         return redirect()->route('admin.teachers')->with('success', 'Преподаватель удалена');
     }
 }

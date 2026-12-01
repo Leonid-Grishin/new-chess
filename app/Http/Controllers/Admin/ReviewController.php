@@ -70,7 +70,7 @@ class ReviewController extends Controller
      */
     public function show($id)
     {
-        $review = Review::find($id);
+        $review = Review::findOrFail($id);
         return view('admin.reviews.show', ['review' => $review]);
     }
 
@@ -80,7 +80,7 @@ class ReviewController extends Controller
      */
     public function edit($id)
     {
-        $review = Review::find($id);
+        $review = Review::findOrFail($id);
         return view('admin.reviews.edit', ['review' => $review]);
     }
 
@@ -101,7 +101,7 @@ class ReviewController extends Controller
             'video.mimes' => 'Видео должно быть в формате mp4',
         ];
 
-        $review = Review::find($id);
+        $review = Review::findOrFail($id);
         $request->validate($rules, $messages);
         $data = $request->all();
 
@@ -132,7 +132,7 @@ class ReviewController extends Controller
      */
     public function destroy($id)
     {
-        $review = Review::find($id);
+        $review = Review::findOrFail($id);
         if (File::exists($review->poster)) {
             File::delete($review->poster);
         }
@@ -141,7 +141,7 @@ class ReviewController extends Controller
             File::delete($review->video);
         }
 
-        Review::destroy($id);
+        $review->delete();
         return redirect()->route('admin.reviews')->with('success', 'Отзыв Удален');
     }
 }

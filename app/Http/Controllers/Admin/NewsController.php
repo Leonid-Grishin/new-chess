@@ -74,7 +74,7 @@ class NewsController extends Controller
      */
     public function show($id)
     {
-        $new = News::find($id);
+        $new = News::findOrFail($id);
         return view('admin.news.show', ['new' => $new]);
     }
 
@@ -84,7 +84,7 @@ class NewsController extends Controller
      */
     public function edit($id)
     {
-        $new = News::find($id);
+        $new = News::findOrFail($id);
         return view('admin.news.edit', ['new' => $new]);
     }
 
@@ -108,7 +108,7 @@ class NewsController extends Controller
             'image.mimes' => 'Изображение должно быть в формате jpg',
         ];
 
-        $new = News::find($id);
+        $new = News::findOrFail($id);
         $request->validate($rules, $messages);
 
         $data = $request->all();
@@ -139,7 +139,7 @@ class NewsController extends Controller
      */
     public function destroy($id)
     {
-        $new = News::find($id);
+        $new = News::findOrFail($id);
         if (File::exists($new->image) && $new->image !== 'images/news/default-news.jpg') {
             File::delete($new->image);
 
@@ -152,7 +152,7 @@ class NewsController extends Controller
             }
         }
 
-        News::destroy($id);
+        $new->delete();
         return redirect()->route('admin.news')->with('success', 'Новость удалена');
     }
 }

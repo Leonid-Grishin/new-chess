@@ -1,3 +1,11 @@
+@php
+    $meta = $meta ?? [
+        'title' => 'Такой страницы не существует',
+        'description' => 'Перейдите на главную страницу.',
+        'og-image' => 'images/camp/camp-og.jpg',
+    ];
+@endphp
+
 @extends('layouts.chess')
 
 @section('title', 'Ошибка, такой страницы не существует')

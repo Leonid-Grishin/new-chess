@@ -28,7 +28,7 @@ class CampController extends Controller
     }
     public function edit()
     {
-        $camp = Camp::first();
+        $camp = Camp::firstOrFail();
         $prices = CampPrice::orderBy('order')->get();
         $priceIncludes = CampPriceInclude::orderBy('order')->get();
         $educations = CampScheduleEducation::all();
@@ -653,6 +653,12 @@ class CampController extends Controller
 
     public function gallerySliderUpdate(Request $request)
     {
+        foreach (['firstSlider' => 1, 'secondSlider' => 2, 'thirdSlider' => 3, 'fourthSlider' => 4, 'fifthSlider' => 5] as $field => $id) {
+            if ($request->has($field)) {
+                CampGallerySlider::findOrFail($id);
+            }
+        }
+
         $this->validateLists($request, ['hiddenSliders' => 'camp_gallery_sliders']);
 
         return DB::transaction(fn () => $this->updateGallerySliders($request));

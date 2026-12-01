@@ -136,28 +136,27 @@ Route::prefix('admin')->middleware('admin')->group(function () {
         'destroy' => 'admin.reviews.destroy',
     ]);
 
-    Route::resource('/teachers', \App\Http\Controllers\Admin\TeacherController::class)->names([
+    Route::resource('/teachers', \App\Http\Controllers\Admin\TeacherController::class)->except(['show'])->names([
         'index' => 'admin.teachers',
         'create' => 'admin.teachers.create',
         'store' => 'admin.teachers.store',
         'edit' => 'admin.teachers.edit',
         'update' => 'admin.teachers.update',
-        'show' => 'admin.teachers.show',
         'destroy' => 'admin.teachers.destroy',
     ]);
 
     Route::resource('/prices', \App\Http\Controllers\Admin\PriceController::class)
+        ->except(['show'])
         ->names([
             'index' => 'admin.prices',
             'create' => 'admin.prices.create',
             'store' => 'admin.prices.store',
             'edit' => 'admin.prices.edit',
             'update' => 'admin.prices.update',
-            'show' => 'admin.prices.show',
             'destroy' => 'admin.prices.destroy',
         ]);
 
-    Route::resource('/requests', \App\Http\Controllers\Admin\RequestController::class)->names([
+    Route::resource('/requests', \App\Http\Controllers\Admin\RequestController::class)->only(['index', 'destroy'])->names([
         'index' => 'admin.requests',
         'destroy' => 'admin.requests.destroy',
     ]);
