@@ -16,7 +16,7 @@
             <div class="form-group ml-5">
                 <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, <br>например 1200pх на 680px, jpg</b></div>
                 <div class="custom-file">
-                    <input type="file" class="custom-file-input camp-hidden-slider__input-image_big" name="">
+                    <input type="file" class="custom-file-input camp-hidden-slider__input-image_big" name="" accept=".jpg">
                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                 </div>
                 <img class="mt-3 uploadedImageBig" src="{{ asset('images/admin/news-no-image.jpg') }}" alt="Загруженное изображение" width="240">

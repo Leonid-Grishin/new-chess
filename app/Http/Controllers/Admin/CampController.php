@@ -14,6 +14,7 @@ use App\Models\CampScheduleActivity;
 use App\Models\CampScheduleEducation;
 use App\Models\CampScheduleMeal;
 use App\Services\CampIntroFileStorage;
+use App\Services\CampSliderUpdater;
 use App\Src\Functions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -538,96 +539,11 @@ class CampController extends Controller
         return view('admin.camp-location-slider', ['sliders' => $sliders]);
     }
 
-    public function locationSliderEditUpdate(Request $request)
+    public function locationSliderEditUpdate(Request $request, CampSliderUpdater $sliders)
     {
         $this->validateLists($request, ['slider' => 'camp_location_sliders']);
-
-        return DB::transaction(fn () => $this->updateLocationSliders($request));
-    }
-
-    private function updateLocationSliders(Request $request)
-    {
-        $currentLocationSliders = CampLocationSlider::all();
-
-        $newLocationSliders = array_filter($request->slider ?? [], function($slider){
-            return !isset($slider['id']);
-        });
-
-        $idsLocationSliders = array_map(function ($slider){
-            return $slider['id'];
-        }, array_filter($request->slider ?? [], function($slider){
-            return isset($slider['id']);
-        }));
-
-        $removedLocationSliders = $currentLocationSliders->filter(function($slider) use($idsLocationSliders) {
-            return !in_array($slider->id, $idsLocationSliders);
-        });
-
-        $remainLocSliders = $currentLocationSliders->filter(function($slider) use($idsLocationSliders) {
-            return in_array($slider->id, $idsLocationSliders);
-        });
-
-        $remainIds = $remainLocSliders->map(function ($slider) {
-            return $slider->id;
-        } )->toArray();
-
-        $remainLocationSliders = array_filter($request->slider ?? [], function ($slider) use($remainIds) {
-            return isset($slider['id']) && in_array($slider['id'], $remainIds);
-        });
-
-        $remainLocSliders = $remainLocSliders->mapWithKeys(function ($slider, $key) {
-            return [$slider->id => $slider];
-        });
-
-        if(count($removedLocationSliders)) {
-            foreach ($removedLocationSliders as $removedLocationSlider) {
-                if($removedLocationSlider->image_prev && File::exists($removedLocationSlider->image_prev)) {
-                    $fileJpg = $removedLocationSlider->image_prev;
-                    $fileName = basename($removedLocationSlider->image_prev, '.jpg');
-                    $fileWebp = 'images/camp/location/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-
-                    //dd($fileWebp);
-                    if(File::exists($fileWebp)) {
-                        //dd($fileWebp);
-                        File::delete($fileWebp);
-                    }
-                }
-                CampLocationSlider::destroy($removedLocationSlider->id);
-            }
-        }
-
-        if(count($newLocationSliders)) {
-            foreach ($newLocationSliders as $newLocationSlider) {
-                if(array_key_exists('image_prev', $newLocationSlider)){
-                    $image = $newLocationSlider['image_prev']->store('images/camp/location');
-                    $dir = pathinfo($image, PATHINFO_DIRNAME);
-                    $name = pathinfo($image, PATHINFO_FILENAME);
-                    $filePath = "{$dir}/{$name}.jpg";
-                    Functions::createWebp($filePath);
-                    $newLocationSlider['image_prev'] = $filePath;
-                    CampLocationSlider::create($newLocationSlider);
-                } else {
-                    CampLocationSlider::create($newLocationSlider);
-                }
-            }
-        }
-
-        if(count($remainLocationSliders)) {
-            foreach ($remainLocationSliders as $slider) {
-                if (array_key_exists('image_prev', $slider)) {
-                    $image = $slider['image_prev']->store('images/camp/location');
-                    $dir = pathinfo($image, PATHINFO_DIRNAME);
-                    $name = pathinfo($image, PATHINFO_FILENAME);
-                    $filePath = "{$dir}/{$name}.jpg";
-                    Functions::createWebp($filePath);
-                    $slider['image_prev'] = $filePath;
-                    $remainLocSliders[$slider['id']]->update($slider);
-                } else {
-                    $remainLocSliders[$slider['id']]->update($slider);
-                }
-            }
-        }
+        $this->validateSliderFiles($request, ['slider.*.image_prev'], ['slider']);
+        $sliders->location($request->all()['slider'] ?? []);
 
         return redirect()->route('admin.campLocationSlider');
     }
@@ -651,321 +567,53 @@ class CampController extends Controller
             ]);
     }
 
-    public function gallerySliderUpdate(Request $request)
+    public function gallerySliderUpdate(Request $request, CampSliderUpdater $sliders)
     {
-        foreach (['firstSlider' => 1, 'secondSlider' => 2, 'thirdSlider' => 3, 'fourthSlider' => 4, 'fifthSlider' => 5] as $field => $id) {
+        $fields = ['firstSlider' => 1, 'secondSlider' => 2, 'thirdSlider' => 3, 'fourthSlider' => 4, 'fifthSlider' => 5];
+        $rules = [];
+        $images = ['hiddenSliders.*.image_big'];
+        foreach ($fields as $field => $id) {
             if ($request->has($field)) {
                 CampGallerySlider::findOrFail($id);
             }
+            $rules[$field] = ['nullable', 'array'];
+            $rules[$field.'.id'] = ['nullable', 'integer', Rule::in([$id])];
+            $images[] = $field.'.image_prev';
+            $images[] = $field.'.image_big';
         }
-
         $this->validateLists($request, ['hiddenSliders' => 'camp_gallery_sliders']);
-
-        return DB::transaction(fn () => $this->updateGallerySliders($request));
-    }
-
-    private function updateGallerySliders(Request $request)
-    {
-        $firstSlider = CampGallerySlider::where('id', 1)->first();
-        $secondSlider = CampGallerySlider::where('id', 2)->first();
-        $thirdSlider = CampGallerySlider::where('id', 3)->first();
-        $fourthSlider = CampGallerySlider::where('id', 4)->first();
-        $fifthSlider = CampGallerySlider::where('id', 5)->first();
-
-
-        if(array_key_exists('firstSlider', $_FILES)){
-            if(isset($request->firstSlider['image_prev'])){
-
-                if(File::exists($firstSlider->image_prev)) {
-                    $fileJpg = $firstSlider->image_prev;
-                    $fileName = basename($firstSlider->image_prev, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imagePrev = $request->firstSlider['image_prev']->store('images/camp/gallery');
-                $dirPrev = pathinfo($imagePrev, PATHINFO_DIRNAME);
-                $namePrev = pathinfo($imagePrev, PATHINFO_FILENAME);
-                $filePathPrev = "{$dirPrev}/{$namePrev}.jpg";
-                Functions::createWebp($filePathPrev);
-                $firstSlider->image_prev = $filePathPrev;
-            }
-
-            if(isset($request->firstSlider['image_big'])){
-
-                if(File::exists($firstSlider->image_big)) {
-                    $fileJpg = $firstSlider->image_big;
-                    $fileName = basename($firstSlider->image_big, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imageBig = $request->firstSlider['image_big']->store('images/camp/gallery');
-                $dirBig = pathinfo($imageBig, PATHINFO_DIRNAME);
-                $nameBig = pathinfo($imageBig, PATHINFO_FILENAME);
-                $filePathBig = "{$dirBig}/{$nameBig}.jpg";
-                Functions::createWebp($filePathBig);
-                $firstSlider->image_big = $filePathBig;
-            }
-
-            $firstSlider->update();
-        }
-        if(array_key_exists('secondSlider', $_FILES)){
-            if(isset($request->secondSlider['image_prev'])){
-
-                if(File::exists($secondSlider->image_prev)) {
-                    $fileJpg = $secondSlider->image_prev;
-                    $fileName = basename($secondSlider->image_prev, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imagePrev = $request->secondSlider['image_prev']->store('images/camp/gallery');
-                $dirPrev = pathinfo($imagePrev, PATHINFO_DIRNAME);
-                $namePrev = pathinfo($imagePrev, PATHINFO_FILENAME);
-                $filePathPrev = "{$dirPrev}/{$namePrev}.jpg";
-                Functions::createWebp($filePathPrev);
-                $secondSlider->image_prev = $filePathPrev;
-            }
-
-            if(isset($request->secondSlider['image_big'])){
-
-                if(File::exists($secondSlider->image_big)) {
-                    $fileJpg = $secondSlider->image_big;
-                    $fileName = basename($secondSlider->image_big, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imageBig = $request->secondSlider['image_big']->store('images/camp/gallery');
-                $dirBig = pathinfo($imageBig, PATHINFO_DIRNAME);
-                $nameBig = pathinfo($imageBig, PATHINFO_FILENAME);
-                $filePathBig = "{$dirBig}/{$nameBig}.jpg";
-                Functions::createWebp($filePathBig);
-                $secondSlider->image_big = $filePathBig;
-            }
-
-            $secondSlider->update();
-        }
-        if(array_key_exists('thirdSlider', $_FILES)){
-            if(isset($request->thirdSlider['image_prev'])){
-
-                if(File::exists($thirdSlider->image_prev)) {
-                    $fileJpg = $thirdSlider->image_prev;
-                    $fileName = basename($thirdSlider->image_prev, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imagePrev = $request->thirdSlider['image_prev']->store('images/camp/gallery');
-                $dirPrev = pathinfo($imagePrev, PATHINFO_DIRNAME);
-                $namePrev = pathinfo($imagePrev, PATHINFO_FILENAME);
-                $filePathPrev = "{$dirPrev}/{$namePrev}.jpg";
-                Functions::createWebp($filePathPrev);
-                $thirdSlider->image_prev = $filePathPrev;
-            }
-
-            if(isset($request->thirdSlider['image_big'])){
-
-                if(File::exists($thirdSlider->image_big)) {
-                    $fileJpg = $thirdSlider->image_big;
-                    $fileName = basename($thirdSlider->image_big, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imageBig = $request->thirdSlider['image_big']->store('images/camp/gallery');
-                $dirBig = pathinfo($imageBig, PATHINFO_DIRNAME);
-                $nameBig = pathinfo($imageBig, PATHINFO_FILENAME);
-                $filePathBig = "{$dirBig}/{$nameBig}.jpg";
-                Functions::createWebp($filePathBig);
-                $thirdSlider->image_big = $filePathBig;
-            }
-
-            $thirdSlider->update();
-        }
-        if(array_key_exists('fourthSlider', $_FILES)){
-            if(isset($request->fourthSlider['image_prev'])){
-
-                if(File::exists($fourthSlider->image_prev)) {
-                    $fileJpg = $fourthSlider->image_prev;
-                    $fileName = basename($fourthSlider->image_prev, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imagePrev = $request->fourthSlider['image_prev']->store('images/camp/gallery');
-                $dirPrev = pathinfo($imagePrev, PATHINFO_DIRNAME);
-                $namePrev = pathinfo($imagePrev, PATHINFO_FILENAME);
-                $filePathPrev = "{$dirPrev}/{$namePrev}.jpg";
-                Functions::createWebp($filePathPrev);
-                $fourthSlider->image_prev = $filePathPrev;
-            }
-
-            if(isset($request->fourthSlider['image_big'])){
-
-                if(File::exists($fourthSlider->image_big)) {
-                    $fileJpg = $fourthSlider->image_big;
-                    $fileName = basename($fourthSlider->image_big, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imageBig = $request->fourthSlider['image_big']->store('images/camp/gallery');
-                $dirBig = pathinfo($imageBig, PATHINFO_DIRNAME);
-                $nameBig = pathinfo($imageBig, PATHINFO_FILENAME);
-                $filePathBig = "{$dirBig}/{$nameBig}.jpg";
-                Functions::createWebp($filePathBig);
-                $fourthSlider->image_big = $filePathBig;
-            }
-
-            $fourthSlider->update();
-        }
-        if(array_key_exists('fifthSlider', $_FILES)){
-            if(isset($request->fifthSlider['image_prev'])){
-
-                if(File::exists($fifthSlider->image_prev)) {
-                    $fileJpg = $fifthSlider->image_prev;
-                    $fileName = basename($fifthSlider->image_prev, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imagePrev = $request->fifthSlider['image_prev']->store('images/camp/gallery');
-                $dirPrev = pathinfo($imagePrev, PATHINFO_DIRNAME);
-                $namePrev = pathinfo($imagePrev, PATHINFO_FILENAME);
-                $filePathPrev = "{$dirPrev}/{$namePrev}.jpg";
-                Functions::createWebp($filePathPrev);
-                $fifthSlider->image_prev = $filePathPrev;
-            }
-
-            if(isset($request->fifthSlider['image_big'])){
-
-                if(File::exists($fifthSlider->image_big)) {
-                    $fileJpg = $fifthSlider->image_big;
-                    $fileName = basename($fifthSlider->image_big, '.jpg');
-                    $fileWebp = 'images/camp/gallery/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-
-                $imageBig = $request->fifthSlider['image_big']->store('images/camp/gallery');
-                $dirBig = pathinfo($imageBig, PATHINFO_DIRNAME);
-                $nameBig = pathinfo($imageBig, PATHINFO_FILENAME);
-                $filePathBig = "{$dirBig}/{$nameBig}.jpg";
-                Functions::createWebp($filePathBig);
-                $fifthSlider->image_big = $filePathBig;
-            }
-
-            $fifthSlider->update();
-        }
-
-
-
-        $currentHiddenSliders = CampGallerySlider::where('id', '>', 5)->get();
-
-        $newHiddenSliders = array_filter($request->hiddenSliders ?? [], function($slider){
-            return !isset($slider['id']);
-        });
-
-        $idsHiddenSliders = array_map(function ($slider){
-            return $slider['id'];
-        }, array_filter($request->hiddenSliders ?? [], function($slider){
-            return isset($slider['id']);
-        }));
-
-        $removedHiddenSliders = $currentHiddenSliders->filter(function($slider) use($idsHiddenSliders) {
-            return !in_array($slider->id, $idsHiddenSliders);
-        });
-
-        $remainHidSliders = $currentHiddenSliders->filter(function($slider) use($idsHiddenSliders) {
-            return in_array($slider->id, $idsHiddenSliders);
-        });
-
-        $remainIdsHidSliders = $remainHidSliders->map(function ($slider) {
-            return $slider->id;
-        } )->toArray();
-
-        $remainHiddenSliders = array_filter($request->hiddenSliders ?? [], function ($slider) use($remainIdsHidSliders) {
-            return isset($slider['id']) && in_array($slider['id'], $remainIdsHidSliders);
-        });
-
-        $remainHidSliders = $remainHidSliders->mapWithKeys(function ($slider, $key) {
-            return [$slider->id => $slider];
-        });
-
-        if(count($removedHiddenSliders)) {
-            foreach ($removedHiddenSliders as $removedHiddenSlider) {
-                if($removedHiddenSlider->image_big && File::exists($removedHiddenSlider->image_big)) {
-                    $fileHiddenSlider = $removedHiddenSlider->image_big;
-                    File::delete($fileHiddenSlider);
-                }
-                CampGallerySlider::destroy($removedHiddenSlider->id);
+        $this->validateSliderFiles($request, $images, ['hiddenSliders'], $rules);
+        $data = $request->all();
+        $fixed = [];
+        foreach ($fields as $field => $id) {
+            if (isset($data[$field])) {
+                $fixed[$id] = $data[$field];
             }
         }
-
-        if(count($newHiddenSliders)) {
-            foreach ($newHiddenSliders as $newHiddenSlider) {
-                if(array_key_exists('image_big', $newHiddenSlider)){
-                    $imageHiddenSlider = $newHiddenSlider['image_big']->store('images/camp/gallery');
-                    $dirHiddenSlider = pathinfo($imageHiddenSlider, PATHINFO_DIRNAME);
-                    $nameHiddenSlider = pathinfo($imageHiddenSlider, PATHINFO_FILENAME);
-                    $filePathHiddenSlider = "{$dirHiddenSlider}/{$nameHiddenSlider}.jpg";
-                    $newHiddenSlider['image_big'] = $filePathHiddenSlider;
-                    CampGallerySlider::create($newHiddenSlider);
-                } else {
-                    CampGallerySlider::create($newHiddenSlider);
-                }
-            }
-        }
-
-        if(count($remainHiddenSliders)) {
-            foreach ($remainHiddenSliders as $slider) {
-                if (array_key_exists('image_big', $slider)) {
-                    $image = $slider['image_big']->store('images/camp/gallery');
-                    $dir = pathinfo($image, PATHINFO_DIRNAME);
-                    $name = pathinfo($image, PATHINFO_FILENAME);
-                    $filePath = "{$dir}/{$name}.jpg";
-                    $slider['image_big'] = $filePath;
-                    $remainHidSliders[$slider['id']]->update($slider);
-                } else {
-                    $remainHidSliders[$slider['id']]->update($slider);
-                }
-            }
-        }
+        $sliders->gallery($fixed, $data['hiddenSliders'] ?? []);
 
         return redirect()->route('admin.campGallerySlider');
     }
 
+    private function validateSliderFiles(Request $request, array $images, array $lists, array $rules = []): void
+    {
+        $messages = [];
+        foreach ($images as $field) {
+            $rules[$field] = ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'];
+            $messages[$field.'.image'] = 'Загрузите изображение JPG (.jpg).';
+            $messages[$field.'.mimes'] = 'Допустим только формат JPG (.jpg).';
+            $messages[$field.'.extensions'] = 'Требуется расширение .jpg.';
+            $messages[$field.'.max'] = 'Максимальный размер изображения — 5 МБ.';
+        }
+        foreach ($lists as $list) {
+            $rules[$list.'.*.id'] = ['nullable', 'distinct'];
+            $rules[$list.'.*.order'] = ['nullable', 'integer', 'min:0', 'max:2147483647'];
+            $messages[$list.'.*.id.distinct'] = 'Один слайд указан несколько раз. Обновите страницу.';
+            $messages[$list.'.*.order.integer'] = 'Порядок должен быть целым числом.';
+            $messages[$list.'.*.order.min'] = 'Порядок не может быть отрицательным.';
+        }
+        $request->validate($rules, $messages);
+    }
 
     private function validateIntroFiles(Request $request): void
     {

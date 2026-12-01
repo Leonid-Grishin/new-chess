@@ -3,6 +3,7 @@
 
 @section('content')
     <x-validation-errors />
+    <p class="text-info px-3">Изображения: JPG (.jpg), до 5 МБ каждое.</p>
 
     <!-- Content Header (Page header) -->
     <section class="content-header">
@@ -38,7 +39,7 @@
                                 <div class="form-group ml-5">
                                     <div class="mb-2"><b>Изображение, 1131х690 jpg</b></div>
                                     <div class="custom-file">
-                                        <input type="file" class="custom-file-input location-slider__input-image_prev" name="{{ "slider[".$i."][image_prev]" }}">
+                                        <input type="file" class="custom-file-input location-slider__input-image_prev" name="{{ "slider[".$i."][image_prev]" }}" accept=".jpg">
                                         <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                     </div>
                                     <img class="mt-3" id="uploadedImage" src="/{{ $sliders[$i]->image_prev }}" alt="Загруженное изображение" width="240">

@@ -351,6 +351,7 @@
         <section class="camp-photos">
             <h2 class="camp-photos__title title title--second">Как это было, начиная с 2024 года</h2>
             <ul class="camp-photos__list">
+                @if($firstSlider && $firstSlider->image_prev && $firstSlider->image_big)
                 <li class="camp-photos__item camp-photos__item--first">
                     <a href="{{ $firstSlider->image_big }}" data-fancybox="camp-gallery">
                         <picture class="camp-photos__picture">
@@ -360,6 +361,8 @@
                     </a>
                 </li>
 
+                @endif
+                @if($secondSlider && $secondSlider->image_prev && $secondSlider->image_big)
                 <li class="camp-photos__item camp-photos__item--second">
                     <a href="{{ $secondSlider->image_big }}" data-fancybox="camp-gallery">
                         <picture class="camp-photos__picture">
@@ -369,6 +372,8 @@
                     </a>
                 </li>
 
+                @endif
+                @if($thirdSlider && $thirdSlider->image_prev && $thirdSlider->image_big)
                 <li class="camp-photos__item camp-photos__item--second">
                     <a href="{{ $thirdSlider->image_big }}" data-fancybox="camp-gallery">
                         <picture class="camp-photos__picture">
@@ -378,6 +383,8 @@
                     </a>
                 </li>
 
+                @endif
+                @if($fourthSlider && $fourthSlider->image_prev && $fourthSlider->image_big)
                 <li class="camp-photos__item camp-photos__item--second">
                     <a href="{{ $fourthSlider->image_big }}" data-fancybox="camp-gallery">
                         <picture class="camp-photos__picture">
@@ -387,6 +394,8 @@
                     </a>
                 </li>
 
+                @endif
+                @if($fifthSlider && $fifthSlider->image_prev && $fifthSlider->image_big)
                 <li class="camp-photos__item camp-photos__item--second @if(count($hiddenSliders) > 0) camp-photos__item--dark @endif ">
                     <a href="{{ $fifthSlider->image_big }}" data-fancybox="camp-gallery">
                         <picture class="camp-photos__picture">
@@ -399,6 +408,7 @@
 
                     </a>
                 </li>
+                @endif
 
                 @if(count($hiddenSliders) > 0)
                     @foreach($hiddenSliders as $hiddenSlider)

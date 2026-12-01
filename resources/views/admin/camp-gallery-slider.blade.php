@@ -3,12 +3,13 @@
 
 @section('content')
     <x-validation-errors />
+    <p class="text-info px-3">Изображения: JPG (.jpg), до 5 МБ каждое.</p>
 
     <!-- Content Header (Page header) -->
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
-                <h1 class="h1 text-center">Страница "Лагерь - Слайдер Локация"</h1>
+                <h1 class="h1 text-center">Страница "Лагерь - Слайдер Галерея"</h1>
             </div>
 
 
@@ -29,7 +30,7 @@
                         <div class="form-group ml-5">
                             <div class="mb-2"><b>Изображение превью, 780pх на 520px jpg</b></div>
                             <div class="custom-file">
-                                <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="firstSlider[image_prev]">
+                                <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="firstSlider[image_prev]" accept=".jpg">
                                 <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                             </div>
                             <img class="mt-3 uploadedImagePrev" src="/{{ $firstSlider->image_prev }}" alt="Загруженное изображение" width="240">
@@ -38,7 +39,7 @@
                         <div class="form-group ml-5">
                             <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, например 1200pх на 680px, jpg</b></div>
                             <div class="custom-file">
-                                <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="firstSlider[image_big]">
+                                <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="firstSlider[image_big]" accept=".jpg">
                                 <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                             </div>
                             <img class="mt-3 uploadedImageBig" src="/{{ $firstSlider->image_big }}" alt="Загруженное изображение" width="240">
@@ -54,7 +55,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение превью, 350pх на 250px jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="secondSlider[image_prev]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="secondSlider[image_prev]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImagePrev" src="/{{ $secondSlider->image_prev }}" alt="Загруженное изображение" width="240">
@@ -63,7 +64,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, например 1200pх на 680px, jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="secondSlider[image_big]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="secondSlider[image_big]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImageBig" src="/{{ $secondSlider->image_big }}" alt="Загруженное изображение" width="240">
@@ -79,7 +80,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение превью, 350pх на 250px jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="thirdSlider[image_prev]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="thirdSlider[image_prev]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImagePrev" src="/{{ $thirdSlider->image_prev }}" alt="Загруженное изображение" width="240">
@@ -88,7 +89,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, например 1200pх на 680px, jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="thirdSlider[image_big]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="thirdSlider[image_big]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImageBig" src="/{{ $thirdSlider->image_big }}" alt="Загруженное изображение" width="240">
@@ -104,7 +105,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение превью, 350pх на 250px jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="fourthSlider[image_prev]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="fourthSlider[image_prev]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImagePrev" src="/{{ $fourthSlider->image_prev }}" alt="Загруженное изображение" width="240">
@@ -113,7 +114,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, например 1200pх на 680px, jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="fourthSlider[image_big]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="fourthSlider[image_big]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImageBig" src="/{{ $fourthSlider->image_big }}" alt="Загруженное изображение" width="240">
@@ -129,7 +130,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение превью, 350pх на 250px jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="fifthSlider[image_prev]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_prev" name="fifthSlider[image_prev]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImagePrev" src="/{{ $fifthSlider->image_prev }}" alt="Загруженное изображение" width="240">
@@ -138,7 +139,7 @@
                             <div class="form-group ml-5">
                                 <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, например 1200pх на 680px, jpg</b></div>
                                 <div class="custom-file">
-                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="fifthSlider[image_big]">
+                                    <input type="file" class="custom-file-input camp-gallery-slider__input-image_big" name="fifthSlider[image_big]" accept=".jpg">
                                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                 </div>
                                 <img class="mt-3 uploadedImageBig" src="/{{ $fifthSlider->image_big }}" alt="Загруженное изображение" width="240">
@@ -171,7 +172,7 @@
                                 <div class="form-group ml-5">
                                     <div class="mb-2"><b>Изображение которое откроется при нажатии, адекватный размер чтобы долго не грузилось, <br>например 1200pх на 680px, jpg</b></div>
                                     <div class="custom-file">
-                                        <input type="file" class="custom-file-input camp-hidden-slider__input-image_big" name="{{ "hiddenSliders[".$i."][image_big]" }}">
+                                        <input type="file" class="custom-file-input camp-hidden-slider__input-image_big" name="{{ "hiddenSliders[".$i."][image_big]" }}" accept=".jpg">
                                         <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                                     </div>
                                     <img class="mt-3 uploadedImageBig" src="/{{ $hiddenSliders[$i]->image_big }}" alt="Загруженное изображение" width="240">

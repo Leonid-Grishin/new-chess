@@ -15,7 +15,7 @@
             <div class="form-group ml-5">
                 <div class="mb-2"><b>Изображение, 1131х690 jpg</b></div>
                 <div class="custom-file">
-                    <input type="file" class="custom-file-input location-slider__input-image_prev" name="">
+                    <input type="file" class="custom-file-input location-slider__input-image_prev" name="" accept=".jpg">
                     <label class="custom-file-label" data-browse="Выбрать">Выберите изображение</label>
                 </div>
                 <img class="mt-3 location-slider__input-image_prev" id="uploadedImage" src="{{ asset('images/admin/news-no-image.jpg') }}" alt="Загруженное изображение" width="240">

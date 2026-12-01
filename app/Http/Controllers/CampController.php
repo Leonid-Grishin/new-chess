@@ -41,13 +41,13 @@ class CampController extends Controller
             $query->orderBy('order', 'ASC');
         }])
         ->get();
-        $locationSliders = CampLocationSlider::all();
+        $locationSliders = CampLocationSlider::whereNotNull('image_prev')->where('image_prev', '<>', '')->orderBy('order')->get();
         $firstSlider = CampGallerySlider::where('id', 1)->first();
         $secondSlider = CampGallerySlider::where('id', 2)->first();
         $thirdSlider = CampGallerySlider::where('id', 3)->first();
         $fourthSlider = CampGallerySlider::where('id', 4)->first();
         $fifthSlider = CampGallerySlider::where('id', 5)->first();
-        $hiddenSliders = CampGallerySlider::where('id', '>', 5)->orderBy('order')->get();
+        $hiddenSliders = CampGallerySlider::where('id', '>', 5)->whereNotNull('image_big')->where('image_big', '<>', '')->orderBy('order')->get();
 
         return view('camp', [
             'meta' => $meta,

@@ -87,6 +87,7 @@ abstract class JpegImageStorage
 
     private function isManagedImage(string $path): bool
     {
-        return preg_match('~\Aimages/(teachers|news|students)/[^/\\\\]+\.(jpg|jpeg)\z~i', $path) === 1;
+        return preg_match('~\Aimages/(teachers|news|students)/[^/\\\\]+\.(jpg|jpeg)\z~i', $path) === 1
+            || preg_match('~\Aimages/camp/(location|gallery)/([a-f0-9-]{36}|[a-z0-9]{40})\.(jpg|jpeg)\z~i', $path) === 1;
     }
 }
