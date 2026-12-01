@@ -63,7 +63,7 @@ class UpdateRapidCommand extends Command
                         }
                     }
                 } else {
-                    $student->rating_rapid = 0;
+                    $student->rating_rapid = 1000;
                     $student->rating_rapid_change_class = null;
                     $student->save();
                 }

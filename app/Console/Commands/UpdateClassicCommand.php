@@ -64,7 +64,7 @@ class UpdateClassicCommand extends Command
                         }
                     }
                 } else {
-                    $student->rating_classic = 0;
+                    $student->rating_classic = 1000;
                     $student->rating_classic_change_class = null;
                     $student->save();
                 }

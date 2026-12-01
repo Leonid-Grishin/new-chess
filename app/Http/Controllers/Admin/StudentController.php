@@ -312,7 +312,7 @@ class StudentController extends Controller
             }
         }*/
 
-        //Cache::forget('ratingClassic');
+        Cache::forget('ratingClassic');
         Cache::forget('ratingRapid');
 
         return redirect()->route('admin.students')->with('success', 'Рейтинг Обновлен');
