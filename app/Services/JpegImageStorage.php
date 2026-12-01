@@ -12,6 +12,7 @@ use Throwable;
 abstract class JpegImageStorage
 {
     protected string $directory;
+    protected array $alternativeExtensions = [];
 
     public function store(UploadedFile $file): string
     {
@@ -39,7 +40,11 @@ abstract class JpegImageStorage
         }
 
         try {
-            if (!Storage::disk('public')->delete([$path, $this->webpPath($path)])) {
+            $files = [$path, $this->webpPath($path)];
+            foreach ($this->alternativeExtensions as $extension) {
+                $files[] = pathinfo($path, PATHINFO_DIRNAME).'/'.pathinfo($path, PATHINFO_FILENAME).'.'.$extension;
+            }
+            if (!Storage::disk('public')->delete(array_unique($files))) {
                 Log::warning('Не удалось удалить изображение и WEBP', ['path' => $path]);
             }
         } catch (Throwable $exception) {
@@ -88,6 +93,9 @@ abstract class JpegImageStorage
     private function isManagedImage(string $path): bool
     {
         return preg_match('~\Aimages/(teachers|news|students)/[^/\\\\]+\.(jpg|jpeg)\z~i', $path) === 1
-            || preg_match('~\Aimages/camp/(location/|gallery/)?([a-f0-9-]{36}|[a-z0-9]{40}|intro-[a-f0-9-]{36})\.(jpg|jpeg)\z~i', $path) === 1;
+            || preg_match('~\Aimages/camp/(location/|gallery/)?([a-f0-9-]{36}|[a-z0-9]{40}|intro-[a-f0-9-]{36})\.(jpg|jpeg)\z~i', $path) === 1
+            || preg_match('~\Aimages/(club/slider|club/camp|location|online)/[a-f0-9-]{36}\.jpg\z~i', $path) === 1
+            || preg_match('~\Aimages/club/slider/[0-9]{10}_[a-z0-9_-]+\.jpg\z~i', $path) === 1
+            || preg_match('~\Aimages/(location/location_[12]|online/online|club/camp/camp_[12])_[a-f0-9-]{36}\.jpg\z~i', $path) === 1;
     }
 }

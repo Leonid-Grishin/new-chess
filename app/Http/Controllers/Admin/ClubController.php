@@ -7,13 +7,25 @@ use App\Models\Address;
 use App\Models\ClubCampBlock;
 use App\Models\ClubOnlineBlock;
 use App\Models\ClubSliderImage;
-use App\Src\Functions;
+use App\Services\ClubCampImageStorage;
+use App\Services\ClubImageStorage;
+use App\Services\ClubLocationImageStorage;
+use App\Services\ClubOnlineImageStorage;
+use App\Services\ClubSliderImageStorage;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class ClubController extends Controller
 {
+    public function __construct(
+        private ClubSliderImageStorage $sliderImages,
+        private ClubLocationImageStorage $locationImages,
+        private ClubOnlineImageStorage $onlineImages,
+        private ClubCampImageStorage $campImages,
+    ) {
+    }
+
     public function index()
     {
         $slides = ClubSliderImage::query()
@@ -60,9 +72,11 @@ class ClubController extends Controller
     {
         $validated = $request->validate([
             'image' => [
+                'bail',
                 'required',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
+                'mimes:jpg',
+                'extensions:jpg',
                 'max:5120',
             ],
             'alt' => [
@@ -75,50 +89,16 @@ class ClubController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        $file = $request->file('image');
-
-        $extension = strtolower(
-            $file->getClientOriginalExtension()
-        );
-
-        $originalName = pathinfo(
-            $file->getClientOriginalName(),
-            PATHINFO_FILENAME
-        );
-
-        $filename = time() . '_' . Str::slug($originalName);
-
-        if (
-            !$filename ||
-            $filename === (string) time() . '_'
-        ) {
-            $filename = time() . '_slider';
-        }
-
-        $directory = public_path('images/club/slider');
-
-        $this->createDirectory($directory);
-
-        $filenameWithExtension = $filename . '.' . $extension;
-
-        $file->move(
-            $directory,
-            $filenameWithExtension
-        );
-
-        $fullPath = $directory . DIRECTORY_SEPARATOR .
-            $filenameWithExtension;
-
-        Functions::createWebp($fullPath);
-
-        ClubSliderImage::create([
-            'filename' => $filename,
-            'alt' => $validated['alt'] ?? null,
-            'sort' => $validated['sort'] ?? 0,
-            'is_active' => true,
-        ]);
+        $this->saveWithImages($request, $this->sliderImages, ['image'], function (array $names) use ($validated) {
+            ClubSliderImage::create([
+                'filename' => $names['image'],
+                'alt' => $validated['alt'] ?? null,
+                'sort' => $validated['sort'] ?? 0,
+                'is_active' => true,
+            ]);
+        });
 
         return back()->with(
             'success',
@@ -147,7 +127,7 @@ class ClubController extends Controller
                 'nullable',
                 'boolean',
             ],
-        ]);
+        ], $this->imageMessages());
 
         $slide->update([
             'alt' => $validated['alt'] ?? null,
@@ -163,17 +143,13 @@ class ClubController extends Controller
 
     public function destroySlide($id)
     {
-        $slide = ClubSliderImage::findOrFail($id);
-
-        $directory = public_path('images/club/slider');
-
-        $this->deleteFilesByName(
-            $directory,
-            $slide->filename
-        );
-
-        $slide->delete();
-
+        $path = DB::transaction(function () use ($id) {
+            $slide = ClubSliderImage::lockForUpdate()->findOrFail($id);
+            $path = $this->sliderImages->pathFor($slide->filename);
+            $slide->delete();
+            return $path;
+        });
+        $this->sliderImages->deleteIfUnused($path);
         return back()->with(
             'success',
             'Слайд удалён.'
@@ -211,10 +187,12 @@ class ClubController extends Controller
                 'min:0',
             ],
             'image_1' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_1_alt' => [
                 'nullable',
@@ -222,10 +200,12 @@ class ClubController extends Controller
                 'max:255',
             ],
             'image_2' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_2_alt' => [
                 'nullable',
@@ -258,54 +238,42 @@ class ClubController extends Controller
                 'nullable',
                 'boolean',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        $address->fill([
-            'title' => $validated['title'] ?? null,
-            'name' => $validated['name'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'address_link' => $validated['address_link'] ?? null,
-            'image_1_alt' => $validated['image_1_alt'] ?? null,
-            'image_2_alt' => $validated['image_2_alt'] ?? null,
-            'sort_order' => $validated['sort_order'] ?? 0,
-        ]);
-
-        if ($request->hasFile('image_1')) {
-            $address->image_1 = $this->saveLocationImage(
-                $request->file('image_1'),
-                $address->image_1,
-                'location_1'
-            );
-        }
-
-        if ($request->hasFile('image_2')) {
-            $address->image_2 = $this->saveLocationImage(
-                $request->file('image_2'),
-                $address->image_2,
-                'location_2'
-            );
-        }
-
-        $address->save();
-
-        foreach ($validated['features'] ?? [] as $featureData) {
-            $feature = $address->features()
-                ->whereKey($featureData['id'])
-                ->first();
-
-            if (!$feature) {
-                continue;
-            }
-
-            $feature->update([
-                'title' => $featureData['title'],
-                'description' => $featureData['description'],
-                'sort_order' => $featureData['sort_order'] ?? 0,
-                'is_active' => !empty(
-                $featureData['is_active']
-                ),
+        $this->saveWithImages($request, $this->locationImages, ['image_1', 'image_2'], function (array $names, array &$old) use ($validated, $address) {
+            $address = Address::lockForUpdate()->findOrFail($address->id);
+            $address->fill([
+                'title' => $validated['title'] ?? null,
+                'name' => $validated['name'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'address_link' => $validated['address_link'] ?? null,
+                'image_1_alt' => $validated['image_1_alt'] ?? null,
+                'image_2_alt' => $validated['image_2_alt'] ?? null,
+                'sort_order' => $validated['sort_order'] ?? 0,
             ]);
-        }
+
+            $this->replaceImages($address, $names, $this->locationImages, $old);
+            $address->saveOrFail();
+
+            foreach ($validated['features'] ?? [] as $featureData) {
+                $feature = $address->features()
+                    ->whereKey($featureData['id'])
+                    ->first();
+
+                if (!$feature) {
+                    continue;
+                }
+
+                $feature->update([
+                    'title' => $featureData['title'],
+                    'description' => $featureData['description'],
+                    'sort_order' => $featureData['sort_order'] ?? 0,
+                    'is_active' => !empty(
+                    $featureData['is_active']
+                    ),
+                ]);
+            }
+        });
 
         return back()->with(
             'success',
@@ -327,10 +295,12 @@ class ClubController extends Controller
                 'max:255',
             ],
             'image' => [
+                'bail',
                 'nullable',
-                'file',
-                'mimes:jpg,jpeg',
-                'max:10240',
+                'image',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'items' => [
                 'nullable',
@@ -354,47 +324,36 @@ class ClubController extends Controller
                 'nullable',
                 'boolean',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        $onlineBlock = ClubOnlineBlock::query()
-            ->with('items')
-            ->first();
-
-        if (!$onlineBlock) {
-            $onlineBlock = new ClubOnlineBlock();
-        }
-
-        $onlineBlock->fill([
-            'title' => $validated['title'] ?? null,
-            'image_alt' => $validated['image_alt'] ?? null,
-        ]);
-
-        if ($request->hasFile('image')) {
-            $onlineBlock->image = $this->saveOnlineImage(
-                $request->file('image'),
-                $onlineBlock->image
-            );
-        }
-
-        $onlineBlock->save();
-
-        foreach ($validated['items'] ?? [] as $itemData) {
-            $item = $onlineBlock->items()
-                ->whereKey($itemData['id'])
-                ->first();
-
-            if (!$item) {
-                continue;
-            }
-
-            $item->update([
-                'text' => $itemData['text'],
-                'sort_order' => $itemData['sort_order'] ?? 0,
-                'is_active' => !empty(
-                $itemData['is_active']
-                ),
+        $this->saveWithImages($request, $this->onlineImages, ['image'], function (array $names, array &$old) use ($validated) {
+            $onlineBlock = ClubOnlineBlock::lockForUpdate()->first() ?? new ClubOnlineBlock();
+            $onlineBlock->fill([
+                'title' => $validated['title'] ?? null,
+                'image_alt' => $validated['image_alt'] ?? null,
             ]);
-        }
+
+            $this->replaceImages($onlineBlock, $names, $this->onlineImages, $old);
+            $onlineBlock->saveOrFail();
+
+            foreach ($validated['items'] ?? [] as $itemData) {
+                $item = $onlineBlock->items()
+                    ->whereKey($itemData['id'])
+                    ->first();
+
+                if (!$item) {
+                    continue;
+                }
+
+                $item->update([
+                    'text' => $itemData['text'],
+                    'sort_order' => $itemData['sort_order'] ?? 0,
+                    'is_active' => !empty(
+                    $itemData['is_active']
+                    ),
+                ]);
+            }
+        });
 
         return back()->with(
             'success',
@@ -402,18 +361,6 @@ class ClubController extends Controller
         );
     }
 
-    /**
-     * Обновление блока «Шахматный лагерь».
-     *
-     * В БД сохраняется только имя файла без расширения:
-     *
-     * camp_1_uuid
-     *
-     * В файловой системе создаются:
-     *
-     * public/images/club/camp/camp_1_uuid.jpg
-     * public/images/club/camp/camp_1_uuid.webp
-     */
     public function updateCampBlock(Request $request)
     {
         $validated = $request->validate([
@@ -427,10 +374,12 @@ class ClubController extends Controller
                 'string',
             ],
             'image_1' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_1_alt' => [
                 'nullable',
@@ -438,10 +387,12 @@ class ClubController extends Controller
                 'max:255',
             ],
             'image_2' => [
+                'bail',
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:10240',
+                'mimes:jpg',
+                'extensions:jpg',
+                'max:5120',
             ],
             'image_2_alt' => [
                 'nullable',
@@ -470,56 +421,36 @@ class ClubController extends Controller
                 'integer',
                 'min:0',
             ],
-        ]);
+        ], $this->imageMessages());
 
-        $campBlock = ClubCampBlock::query()
-            ->with('items')
-            ->first();
-
-        if (!$campBlock) {
-            $campBlock = new ClubCampBlock();
-        }
-
-        $campBlock->fill([
-            'title' => $validated['title'],
-            'description' => $validated['description'] ?? null,
-            'image_1_alt' => $validated['image_1_alt'] ?? null,
-            'image_2_alt' => $validated['image_2_alt'] ?? null,
-        ]);
-
-        if ($request->hasFile('image_1')) {
-            $campBlock->image_1 = $this->saveCampImage(
-                $request->file('image_1'),
-                $campBlock->image_1,
-                'camp_1'
-            );
-        }
-
-        if ($request->hasFile('image_2')) {
-            $campBlock->image_2 = $this->saveCampImage(
-                $request->file('image_2'),
-                $campBlock->image_2,
-                'camp_2'
-            );
-        }
-
-        $campBlock->save();
-
-        foreach ($validated['items'] ?? [] as $itemData) {
-            $item = $campBlock->items()
-                ->whereKey($itemData['id'])
-                ->first();
-
-            if (!$item) {
-                continue;
-            }
-
-            $item->update([
-                'title' => $itemData['title'],
-                'description' => $itemData['description'],
-                'sort_order' => $itemData['sort_order'] ?? 0,
+        $this->saveWithImages($request, $this->campImages, ['image_1', 'image_2'], function (array $names, array &$old) use ($validated) {
+            $campBlock = ClubCampBlock::lockForUpdate()->first() ?? new ClubCampBlock();
+            $campBlock->fill([
+                'title' => $validated['title'],
+                'description' => $validated['description'] ?? null,
+                'image_1_alt' => $validated['image_1_alt'] ?? null,
+                'image_2_alt' => $validated['image_2_alt'] ?? null,
             ]);
-        }
+
+            $this->replaceImages($campBlock, $names, $this->campImages, $old);
+            $campBlock->saveOrFail();
+
+            foreach ($validated['items'] ?? [] as $itemData) {
+                $item = $campBlock->items()
+                    ->whereKey($itemData['id'])
+                    ->first();
+
+                if (!$item) {
+                    continue;
+                }
+
+                $item->update([
+                    'title' => $itemData['title'],
+                    'description' => $itemData['description'],
+                    'sort_order' => $itemData['sort_order'] ?? 0,
+                ]);
+            }
+        });
 
         return back()->with(
             'success',
@@ -527,224 +458,49 @@ class ClubController extends Controller
         );
     }
 
-    /**
-     * Сохранение изображения лагеря.
-     *
-     * Загруженный файл сохраняется как JPG.
-     * Дополнительно создаётся WebP-версия.
-     *
-     * В БД возвращается имя без расширения.
-     */
-    private function saveCampImage(
-        $file,
-        ?string $oldImageName,
-        string $prefix
-    ): string {
-        $directory = public_path('images/club/camp');
-
-        $this->createDirectory($directory);
-
-        if ($oldImageName) {
-            $this->deleteCampImage($oldImageName);
-        }
-
-        $filename = $prefix . '_' . Str::uuid();
-
-        /*
-         * Файл всегда имеет расширение .jpg.
-         */
-        $filenameWithExtension = $filename . '.jpg';
-
-        $file->move(
-            $directory,
-            $filenameWithExtension
-        );
-
-        $fullPath = $directory . DIRECTORY_SEPARATOR .
-            $filenameWithExtension;
-
-        /*
-         * Создаётся файл:
-         *
-         * public/images/club/camp/{filename}.webp
-         */
-        Functions::createWebp($fullPath);
-
-        /*
-         * В БД сохраняется только:
-         *
-         * camp_1_uuid
-         */
-        return $filename;
-    }
-
-    private function saveLocationImage(
-        $file,
-        ?string $oldImageName,
-        string $prefix
-    ): string {
-        $directory = public_path('images/location');
-
-        $this->createDirectory($directory);
-
-        if ($oldImageName) {
-            $this->deleteLocationImage($oldImageName);
-        }
-
-        $extension = strtolower(
-            $file->getClientOriginalExtension()
-        );
-
-        $filename = $prefix . '_' . Str::uuid();
-        $filenameWithExtension = $filename . '.' . $extension;
-
-        $file->move(
-            $directory,
-            $filenameWithExtension
-        );
-
-        $fullPath = $directory . DIRECTORY_SEPARATOR .
-            $filenameWithExtension;
-
-        Functions::createWebp($fullPath);
-
-        return $filename;
-    }
-
-    private function saveOnlineImage(
-        $file,
-        ?string $oldImageName
-    ): string {
-        $directory = public_path('images/online');
-
-        $this->createDirectory($directory);
-
-        if ($oldImageName) {
-            $this->deleteOnlineImage($oldImageName);
-        }
-
-        $filename = 'online_' . Str::uuid();
-        $filenameWithExtension = $filename . '.jpg';
-
-        $file->move(
-            $directory,
-            $filenameWithExtension
-        );
-
-        $fullPath = $directory . DIRECTORY_SEPARATOR .
-            $filenameWithExtension;
-
-        Functions::createWebp($fullPath);
-
-        return $filename;
-    }
-
-    private function deleteCampImage(
-        string $imageName
-    ): void {
-        $directory = public_path('images/club/camp');
-
-        $imageName = str_replace(
-            '\\',
-            '/',
-            $imageName
-        );
-
-        $imageName = basename($imageName);
-
-        $imageName = pathinfo(
-            $imageName,
-            PATHINFO_FILENAME
-        );
-
-        $this->deleteFilesByName(
-            $directory,
-            $imageName
-        );
-    }
-
-    private function deleteLocationImage(
-        string $imageName
-    ): void {
-        $directory = public_path('images/location');
-
-        $imageName = str_replace(
-            '\\',
-            '/',
-            $imageName
-        );
-
-        $imageName = basename($imageName);
-
-        $imageName = pathinfo(
-            $imageName,
-            PATHINFO_FILENAME
-        );
-
-        $this->deleteFilesByName(
-            $directory,
-            $imageName
-        );
-    }
-
-    private function deleteOnlineImage(
-        string $imageName
-    ): void {
-        $directory = public_path('images/online');
-
-        $imageName = str_replace(
-            '\\',
-            '/',
-            $imageName
-        );
-
-        $imageName = basename($imageName);
-
-        $imageName = pathinfo(
-            $imageName,
-            PATHINFO_FILENAME
-        );
-
-        $this->deleteFilesByName(
-            $directory,
-            $imageName
-        );
-    }
-
-    private function deleteFilesByName(
-        string $directory,
-        string $filename
-    ): void {
-        $filename = pathinfo(
-            basename($filename),
-            PATHINFO_FILENAME
-        );
-
-        foreach ([
-                     'jpg',
-                     'jpeg',
-                     'png',
-                     'webp',
-                 ] as $extension) {
-            $filePath = $directory .
-                DIRECTORY_SEPARATOR .
-                $filename . '.' . $extension;
-
-            if (File::exists($filePath)) {
-                File::delete($filePath);
+    private function saveWithImages(Request $request, ClubImageStorage $images, array $fields, callable $persist): void
+    {
+        $created = [];
+        $old = [];
+        try {
+            foreach ($fields as $field) {
+                if ($request->hasFile($field)) {
+                    $created[$field] = $images->store($request->file($field));
+                }
             }
+            $names = array_map(fn ($path) => pathinfo($path, PATHINFO_FILENAME), $created);
+            DB::transaction(function () use ($persist, $names, &$old) {
+                $persist($names, $old);
+            });
+        } catch (\Throwable $exception) {
+            foreach ($created as $path) {
+                $images->discard($path);
+            }
+            throw $exception;
+        }
+        foreach (array_unique($old) as $path) {
+            $images->deleteIfUnused($path);
         }
     }
 
-    private function createDirectory(
-        string $directory
-    ): void {
-        if (!File::isDirectory($directory)) {
-            File::makeDirectory(
-                $directory,
-                0755,
-                true
-            );
+    private function replaceImages(Model $record, array $names, ClubImageStorage $images, array &$old): void
+    {
+        foreach ($names as $field => $name) {
+            $old[] = $images->pathFor($record->{$field});
+            $record->{$field} = $name;
         }
+    }
+
+    private function imageMessages(): array
+    {
+        $messages = [];
+        foreach (['image', 'image_1', 'image_2'] as $field) {
+            $messages[$field.'.required'] = 'Добавьте изображение JPG (.jpg).';
+            $messages[$field.'.image'] = 'Загрузите изображение JPG (.jpg).';
+            $messages[$field.'.mimes'] = 'Допустим только формат JPG (.jpg).';
+            $messages[$field.'.extensions'] = 'Требуется расширение .jpg.';
+            $messages[$field.'.max'] = 'Максимальный размер изображения — 5 МБ.';
+        }
+        return $messages;
     }
 }

@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Address;
 use App\Models\Camp;
 use App\Models\CampAboutFeature;
 use App\Models\CampGallerySlider;
 use App\Models\CampLocationSlider;
+use App\Models\ClubCampBlock;
+use App\Models\ClubOnlineBlock;
+use App\Models\ClubSliderImage;
 use App\Models\News;
 use App\Models\Review;
 use App\Models\Student;
@@ -15,7 +19,20 @@ class MediaReferences
 {
     public static function isUsed(string $path): bool
     {
-        if (str_starts_with($path, 'images/camp/') && (
+        if (preg_match('~\Aimages/(club/slider|club/camp|location|online)/([^/\\\\]+)\.(jpg|jpeg|png|webp)\z~i', $path, $parts) === 1) {
+            [$directory, $name] = [$parts[1], $parts[2]];
+            $used = match ($directory) {
+                'club/slider' => ClubSliderImage::where('filename', $name)->exists(),
+                'club/camp' => ClubCampBlock::where('image_1', $name)->orWhere('image_2', $name)->exists(),
+                'location' => Address::where('image_1', $name)->orWhere('image_2', $name)->exists(),
+                'online' => ClubOnlineBlock::where('image', $name)->exists(),
+            };
+            if ($used) {
+                return true;
+            }
+        }
+
+        if (preg_match('~\Aimages/(camp/|club/|location/|online/)~', $path) === 1 && (
             Camp::where('intro_video_poster', $path)->orWhere('intro_video_short', $path)->orWhere('intro_video_big', $path)->exists()
             || CampAboutFeature::where('features_image', $path)->exists()
             || CampLocationSlider::where('image_prev', $path)->orWhere('image_big', $path)->exists()

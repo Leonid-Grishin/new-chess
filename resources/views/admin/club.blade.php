@@ -4,6 +4,7 @@
 
 @section('content')
     <section class="content-header">
+        <p class="text-info px-3">Изображения: JPG (.jpg), до 5 МБ каждое.</p>
 
         <div class="container-fluid">
             <div class="mb-2">
@@ -56,7 +57,7 @@
                                    class="custom-file-input"
                                    name="image"
                                    id="newSlideImage"
-                                   accept="image/jpeg,image/png,image/webp">
+                                   accept=".jpg">
 
                             <label class="custom-file-label"
                                    for="newSlideImage"
@@ -359,7 +360,7 @@
                                            class="form-control-file"
                                            id="image_1_{{ $address->id }}"
                                            name="image_1"
-                                           accept="image/jpeg,image/png,image/webp">
+                                           accept=".jpg">
 
                                     <label for="image_1_alt_{{ $address->id }}"
                                            class="mt-2">
@@ -396,7 +397,7 @@
                                            class="form-control-file"
                                            id="image_2_{{ $address->id }}"
                                            name="image_2"
-                                           accept="image/jpeg,image/png,image/webp">
+                                           accept=".jpg">
 
                                     <label for="image_2_alt_{{ $address->id }}"
                                            class="mt-2">
@@ -597,7 +598,7 @@
                                class="form-control-file"
                                id="online_block_image"
                                name="image"
-                               accept="image/jpeg,image/png,image/webp">
+                               accept=".jpg">
 
                         <small class="form-text text-muted">
                             Рекомендуемый размер: jpg, 1000 × 540 px.
@@ -793,7 +794,7 @@
                                    class="form-control-file"
                                    id="camp_image_1"
                                    name="image_1"
-                                   accept="image/jpeg,image/png,image/webp">
+                                   accept=".jpg">
 
                             <label for="camp_image_1_alt"
                                    class="mt-3">
@@ -842,7 +843,7 @@
                                    class="form-control-file"
                                    id="camp_image_2"
                                    name="image_2"
-                                   accept="image/jpeg,image/png,image/webp">
+                                   accept=".jpg">
 
                             <label for="camp_image_2_alt"
                                    class="mt-3">
