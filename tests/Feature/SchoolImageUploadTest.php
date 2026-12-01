@@ -250,7 +250,7 @@ class SchoolImageUploadTest extends TestCase
         foreach ([['POST', route('admin.school.student-group.store')], ['PATCH', route('admin.school.student-group.update', $this->group)]] as [$method, $route]) {
             try {
                 $this->call($method, $route, ['title' => 'Must roll back', 'image' => UploadedFile::fake()->image('new.jpg'),
-                    'items' => [2 => ['id' => $kept->id, 'text' => 'Must roll back', 'sort_order' => 3], 8 => ['text' => 'Fail', 'sort_order' => 5]]]);
+                    'items' => [2 => ['id' => $method === 'PATCH' ? $kept->id : '', 'text' => 'Must roll back', 'sort_order' => 3], 8 => ['text' => 'Fail', 'sort_order' => 5]]]);
                 $this->fail('Saving the new group item must fail.');
             } catch (QueryException $exception) {
                 $this->assertStringContainsString('test item failure', $exception->getMessage());

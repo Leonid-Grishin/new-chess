@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Camp;
 use App\Models\CampAboutFeature;
-use App\Models\CampAboutFeatureItem;
 use App\Models\CampGallerySlider;
 use App\Models\CampLocationSlider;
 use App\Models\CampPrice;
@@ -19,6 +18,7 @@ use App\Services\CampSliderUpdater;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CampController extends Controller
 {
@@ -67,9 +67,9 @@ class CampController extends Controller
             'campFeatures' => 'camp_about_features',
         ], [
             'campFeatures.*.items' => ['nullable', 'array'],
-            'campFeatures.*.items.*' => ['array'],
-            'campFeatures.*.items.*.id' => ['nullable', 'integer', 'exists:camp_about_feature_items,id'],
+            'campFeatures.*.items.*' => ['array:id,title,order'],
         ]);
+        $this->validateFeatureItems($request);
         $this->validateFeatureImages($request);
 
         $files = [];
@@ -403,87 +403,22 @@ class CampController extends Controller
             $removedCampFeature->delete();
         }
 
-        foreach ($newCampFeatures as $newCampFeature) {
+        foreach ($newCampFeatures as $index => $newCampFeature) {
             $feature = CampAboutFeature::create($newCampFeature);
-            $feature->items()->createMany($newCampFeature['items'] ?? []);
+            $this->updateFeatureItems($feature, $newCampFeature['items'] ?? [], 'campFeatures.'.$index.'.items');
         }
 
-        if (count($remainCampFeatures)) {
-            foreach ($remainCampFeatures as $remainCampFeature) {
-                $feature = $remainFeature->get($remainCampFeature['id']);
-                if ($feature === null) {
-                    throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(CampAboutFeature::class, [$remainCampFeature['id']]);
-                }
-                if (isset($remainCampFeature['features_image'])) {
-                    $oldImages[] = $feature->features_image;
-                }
-                $feature->update($remainCampFeature);
-                $currentFeatureItems = CampAboutFeatureItem::where('camp_about_feature_id', $remainCampFeature['id'])->get();
-
-                if(isset($remainCampFeature['items'])) {
-                    $newFeatureItems = array_filter($remainCampFeature['items'], function($item) {
-                        return !isset($item['id']);
-                    });
-
-                    if(count($newFeatureItems)) {
-                        foreach ($newFeatureItems as $newFeatureItem) {
-                            $remainFeature[$remainCampFeature['id']]->items()->create($newFeatureItem);
-                        }
-                    }
-
-                    $idsItems = array_map(function ($item) {
-                        return $item['id'];
-                    }, array_filter($remainCampFeature['items'], function($item) {
-                        return isset($item['id']);
-                    }));
-
-                    $removedItems = $currentFeatureItems->filter(function($item) use($idsItems) {
-                        return !in_array($item->id, $idsItems);
-                    });
-
-                    $remainItems = $currentFeatureItems->filter(function($item) use($idsItems) {
-                        return in_array($item->id, $idsItems);
-                    });
-
-                    $remainItemsIds = $remainItems->map(function ($item) {
-                        return $item->id;
-                    })->toArray();
-
-                    $remainRequestItems = array_filter($remainCampFeature['items'], function($item) use($remainItemsIds) {
-                        if(isset($item['id'])) {
-                            return in_array($item['id'], $remainItemsIds);
-                        }
-                        return false;
-                    });
-
-                    $remainItems = $remainItems->mapWithKeys(function($item, $key) {
-                        return [$item->id => $item];
-                    });
-
-                    if(count($remainRequestItems)) {
-                        foreach ($remainRequestItems as $remainRequestItem) {
-                            $remainItems[$remainRequestItem['id']]->update($remainRequestItem);
-                        }
-                    }
-
-                    if(count($removedItems)) {
-                        foreach ($removedItems as $removedItem) {
-                            $removedItem->delete();
-                        }
-                    }
-
-                }
-                else {
-                    if(count($currentFeatureItems)) {
-                        foreach ($currentFeatureItems as $currentFeatureItem) {
-                            $currentFeatureItem->delete();
-                        }
-                    }
-                }
-
+        foreach ($remainCampFeatures as $index => $remainCampFeature) {
+            $feature = $remainFeature->get($remainCampFeature['id']);
+            if ($feature === null) {
+                throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(CampAboutFeature::class, [$remainCampFeature['id']]);
             }
+            if (isset($remainCampFeature['features_image'])) {
+                $oldImages[] = $feature->features_image;
+            }
+            $feature->update($remainCampFeature);
+            $this->updateFeatureItems($feature, $remainCampFeature['items'] ?? [], 'campFeatures.'.$index.'.items');
         }
-
         $data = array_merge($request->except(array_keys(self::INTRO_FIELDS)), $introFiles);
 
         if(isset($data['is_camp_promo'])) {
@@ -577,6 +512,43 @@ class CampController extends Controller
             $messages[$list.'.*.order.min'] = 'Порядок не может быть отрицательным.';
         }
         $request->validate($rules, $messages);
+    }
+
+    private function validateFeatureItems(Request $request): void
+    {
+        $rules = [];
+        foreach ($request->all()['campFeatures'] ?? [] as $index => $feature) {
+            $rules['campFeatures.'.$index.'.items.*.id'] = empty($feature['id'])
+                ? ['nullable', 'prohibited']
+                : ['bail', 'nullable', 'integer', 'distinct', Rule::exists('camp_about_feature_items', 'id')->where('camp_about_feature_id', $feature['id'])];
+        }
+        $request->validate($rules, [
+            'campFeatures.*.items.*.id.prohibited' => 'У нового блока не может быть существующих плашек. Обновите страницу.',
+            'campFeatures.*.items.*.id.integer' => 'Не удалось распознать плашку блока. Обновите страницу.',
+            'campFeatures.*.items.*.id.distinct' => 'Одна плашка указана несколько раз. Обновите страницу.',
+            'campFeatures.*.items.*.id.exists' => 'Плашка не найдена в этом блоке или уже удалена. Обновите страницу.',
+        ]);
+    }
+
+    private function updateFeatureItems(CampAboutFeature $feature, array $items, string $prefix): void
+    {
+        $current = $feature->items()->lockForUpdate()->get()->keyBy('id');
+        $savedIds = [];
+        foreach ($items as $index => $data) {
+            $id = $data['id'] ?? null;
+            $attributes = array_intersect_key($data, array_flip(['title', 'order']));
+            if ($id) {
+                $item = $current->get((int) $id);
+                if ($item === null) {
+                    throw ValidationException::withMessages([$prefix.'.'.$index.'.id' => 'Плашка не найдена в этом блоке или уже удалена. Обновите страницу.']);
+                }
+                $item->update($attributes);
+            } else {
+                $item = $feature->items()->create($attributes);
+            }
+            $savedIds[] = $item->id;
+        }
+        $feature->items()->whereNotIn('id', $savedIds)->delete();
     }
 
     private function validateFeatureImages(Request $request): void

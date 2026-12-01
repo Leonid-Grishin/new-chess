@@ -7,7 +7,6 @@ use App\Models\Promo;
 use App\Models\SchoolGoal;
 use App\Models\SchoolSlider;
 use App\Models\StudentGroup;
-use App\Models\StudentGroupItem;
 use App\Services\NamedImageStorage;
 use App\Services\PromoImageStorage;
 use App\Services\SchoolGalleryImageStorage;
@@ -15,6 +14,8 @@ use App\Services\SchoolImageStorage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SchoolController extends Controller
 {
@@ -375,6 +376,8 @@ class SchoolController extends Controller
                 'nullable',
                 'array',
             ],
+            'items.*' => ['array:id,text,sort_order'],
+            'items.*.id' => ['nullable', 'prohibited'],
             'items.*.text' => [
                 'nullable',
                 'string',
@@ -385,7 +388,7 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ], $this->imageMessages());
+        ], array_merge($this->imageMessages(), $this->groupItemMessages()));
 
         $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names) use ($validated) {
             $studentGroup = StudentGroup::create([
@@ -438,10 +441,13 @@ class SchoolController extends Controller
                 'nullable',
                 'array',
             ],
+            'items.*' => ['array:id,text,sort_order'],
             'items.*.id' => [
+                'bail',
                 'nullable',
                 'integer',
-                'exists:student_group_items,id',
+                'distinct',
+                Rule::exists('student_group_items', 'id')->where('student_group_id', $studentGroup->id),
             ],
             'items.*.text' => [
                 'nullable',
@@ -453,7 +459,7 @@ class SchoolController extends Controller
                 'integer',
                 'min:0',
             ],
-        ], $this->imageMessages());
+        ], array_merge($this->imageMessages(), $this->groupItemMessages()));
 
         $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names, array &$old) use ($validated, $studentGroup) {
             $studentGroup = StudentGroup::lockForUpdate()->findOrFail($studentGroup->id);
@@ -499,26 +505,21 @@ class SchoolController extends Controller
         array $items
     ): void {
         $savedItemIds = [];
+        $current = $studentGroup->items()->lockForUpdate()->get()->keyBy('id');
 
-        foreach ($items as $itemData) {
+        foreach ($items as $index => $itemData) {
+            $itemId = $itemData['id'] ?? null;
+            $item = $itemId ? $current->get((int) $itemId) : null;
+            if ($itemId && $item === null) {
+                throw ValidationException::withMessages(['items.'.$index.'.id' => $this->groupItemMessages()['items.*.id.exists']]);
+            }
             $text = trim($itemData['text'] ?? '');
 
             if ($text === '') {
                 continue;
             }
 
-            $itemId = $itemData['id'] ?? null;
-
             if ($itemId) {
-                $item = StudentGroupItem::query()
-                    ->where('student_group_id', $studentGroup->id)
-                    ->where('id', $itemId)
-                    ->first();
-
-                if (!$item) {
-                    continue;
-                }
-
                 $item->update([
                     'text' => $text,
                     'sort_order' => $itemData['sort_order'] ?? 0,
@@ -538,6 +539,17 @@ class SchoolController extends Controller
         $studentGroup->items()
             ->whereNotIn('id', $savedItemIds)
             ->delete();
+    }
+
+    private function groupItemMessages(): array
+    {
+        return [
+            'items.*.array' => 'Не удалось распознать пункт группы. Обновите страницу.',
+            'items.*.id.prohibited' => 'У новой группы не может быть существующих пунктов. Обновите страницу.',
+            'items.*.id.integer' => 'Не удалось распознать пункт группы. Обновите страницу.',
+            'items.*.id.distinct' => 'Один пункт группы указан несколько раз. Обновите страницу.',
+            'items.*.id.exists' => 'Пункт не найден в этой группе или уже удалён. Обновите страницу.',
+        ];
     }
 
     private function saveWithImages(Request $request, NamedImageStorage $images, array $fields, callable $persist): void
