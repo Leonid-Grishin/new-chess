@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminFormState;
 use App\Models\Address;
 use App\Models\ClubCampBlock;
 use App\Models\ClubOnlineBlock;
@@ -70,6 +71,7 @@ class ClubController extends Controller
 
     public function storeSlide(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'image' => [
                 'bail',
@@ -110,6 +112,7 @@ class ClubController extends Controller
         Request $request,
                 $id
     ) {
+        AdminFormState::remember($request);
         $slide = ClubSliderImage::findOrFail($id);
 
         $validated = $request->validate([
@@ -160,6 +163,7 @@ class ClubController extends Controller
         Request $request,
         Address $address
     ) {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
                 'nullable',
@@ -283,6 +287,7 @@ class ClubController extends Controller
 
     public function updateOnlineBlock(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
                 'nullable',
@@ -363,6 +368,7 @@ class ClubController extends Controller
 
     public function updateCampBlock(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
                 'required',

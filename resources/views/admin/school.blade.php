@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@inject('forms', 'App\Services\AdminFormState')
 
 @section('title', 'Админка - Школа')
 
@@ -49,6 +50,10 @@
                     enctype="multipart/form-data"
             >
                 @csrf
+                @php($form = $forms->scope('admin.school.promo.store'))
+                @if($form->active())
+                    <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                @endif
 
                 <div class="card-body">
 
@@ -103,7 +108,7 @@
                                     class="form-control"
                                     id="new_promo_image_alt"
                                     name="image_alt"
-                                    value="{{ old('image_alt') }}"
+                                    value="{{ $form->old('image_alt') }}"
                                     placeholder="Описание изображения"
                             >
 
@@ -120,7 +125,7 @@
                                     class="form-control"
                                     id="new_promo_title"
                                     name="title"
-                                    value="{{ old('title') }}"
+                                    value="{{ $form->old('title') }}"
                                     placeholder="Заголовок промо-блока"
                                     required
                             >
@@ -138,7 +143,7 @@
                                     class="form-control"
                                     id="new_promo_sort_order"
                                     name="sort_order"
-                                    value="{{ old('sort_order', 0) }}"
+                                    value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
                             >
 
@@ -156,7 +161,7 @@
                                     name="description"
                                     rows="4"
                                     placeholder="Описание промо-блока"
-                            >{{ old('description') }}</textarea>
+                            >{{ $form->old('description') }}</textarea>
 
                         </div>
 
@@ -204,6 +209,10 @@
                             enctype="multipart/form-data"
                     >
                         @csrf
+                        @php($form = $forms->scope('admin.school.promo.update', $promo->id))
+                        @if($form->active())
+                            <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                        @endif
                         @method('PATCH')
 
                         <div class="card-body">
@@ -267,7 +276,7 @@
                                             class="form-control"
                                             id="promo_image_alt_{{ $promo->id }}"
                                             name="image_alt"
-                                            value="{{ old('image_alt', $promo->image_alt) }}"
+                                            value="{{ $form->old('image_alt', $promo->image_alt) }}"
                                             placeholder="Описание изображения"
                                     >
 
@@ -284,7 +293,7 @@
                                             class="form-control"
                                             id="promo_title_{{ $promo->id }}"
                                             name="title"
-                                            value="{{ old('title', $promo->title) }}"
+                                            value="{{ $form->old('title', $promo->title) }}"
                                             required
                                     >
 
@@ -301,7 +310,7 @@
                                             class="form-control"
                                             id="promo_sort_order_{{ $promo->id }}"
                                             name="sort_order"
-                                            value="{{ old('sort_order', $promo->sort_order) }}"
+                                            value="{{ $form->old('sort_order', $promo->sort_order) }}"
                                             min="0"
                                     >
 
@@ -318,7 +327,7 @@
                                             id="promo_description_{{ $promo->id }}"
                                             name="description"
                                             rows="4"
-                                    >{{ old('description', $promo->description) }}</textarea>
+                                    >{{ $form->old('description', $promo->description) }}</textarea>
 
                                 </div>
 
@@ -380,6 +389,10 @@
                     enctype="multipart/form-data"
             >
                 @csrf
+                @php($form = $forms->scope('admin.school.slider.store'))
+                @if($form->active())
+                    <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                @endif
 
                 <div class="card-body">
 
@@ -474,7 +487,7 @@
                                     class="form-control"
                                     id="new_school_slider_image_alt"
                                     name="image_alt"
-                                    value="{{ old('image_alt') }}"
+                                    value="{{ $form->old('image_alt') }}"
                                     placeholder="Описание изображений"
                             >
 
@@ -491,7 +504,7 @@
                                     class="form-control"
                                     id="new_school_slider_sort_order"
                                     name="sort_order"
-                                    value="{{ old('sort_order', 0) }}"
+                                    value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
                             >
 
@@ -541,6 +554,10 @@
                             enctype="multipart/form-data"
                     >
                         @csrf
+                        @php($form = $forms->scope('admin.school.slider.update', $schoolSlider->id))
+                        @if($form->active())
+                            <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                        @endif
                         @method('PATCH')
 
                         <div class="card-body">
@@ -650,7 +667,7 @@
                                             class="form-control"
                                             id="school_slider_image_alt_{{ $schoolSlider->id }}"
                                             name="image_alt"
-                                            value="{{ old('image_alt', $schoolSlider->image_alt) }}"
+                                            value="{{ $form->old('image_alt', $schoolSlider->image_alt) }}"
                                             placeholder="Описание изображений"
                                     >
 
@@ -667,7 +684,7 @@
                                             class="form-control"
                                             id="school_slider_sort_order_{{ $schoolSlider->id }}"
                                             name="sort_order"
-                                            value="{{ old('sort_order', $schoolSlider->sort_order) }}"
+                                            value="{{ $form->old('sort_order', $schoolSlider->sort_order) }}"
                                             min="0"
                                     >
 
@@ -731,6 +748,10 @@
                     enctype="multipart/form-data"
             >
                 @csrf
+                @php($form = $forms->scope('admin.school.goal.update'))
+                @if($form->active())
+                    <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                @endif
                 @method('PATCH')
 
                 <div class="card-body">
@@ -798,7 +819,7 @@
                                     class="form-control"
                                     id="school_goal_image_alt"
                                     name="image_alt"
-                                    value="{{ old('image_alt', $schoolGoal->image_alt ?? '') }}"
+                                    value="{{ $form->old('image_alt', $schoolGoal->image_alt ?? '') }}"
                                     placeholder="Описание изображения"
                             >
 
@@ -817,7 +838,7 @@
                                     class="form-control"
                                     id="school_goal_title"
                                     name="title"
-                                    value="{{ old('title', $schoolGoal->title ?? '') }}"
+                                    value="{{ $form->old('title', $schoolGoal->title ?? '') }}"
                                     placeholder="Например: Цель А5"
                                     required
                             >
@@ -838,7 +859,7 @@
                                     name="description"
                                     rows="5"
                                     placeholder="Описание блока"
-                            >{{ old('description', $schoolGoal->description ?? '') }}</textarea>
+                            >{{ $form->old('description', $schoolGoal->description ?? '') }}</textarea>
 
                         </div>
 
@@ -860,7 +881,7 @@
                                     name="text"
                                     rows="10"
                                     placeholder="Основной текст блока"
-                            >{{ old('text', $schoolGoal->text ?? '') }}</textarea>
+                            >{{ $form->old('text', $schoolGoal->text ?? '') }}</textarea>
 
                             <small class="form-text text-muted">
                                 Пример:
@@ -910,6 +931,10 @@
                     enctype="multipart/form-data"
             >
                 @csrf
+                @php($form = $forms->scope('admin.school.student-group.store'))
+                @if($form->active())
+                    <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                @endif
 
                 <div class="card-body">
 
@@ -967,7 +992,7 @@
                                     class="form-control"
                                     id="new_student_group_image_alt"
                                     name="image_alt"
-                                    value="{{ old('image_alt') }}"
+                                    value="{{ $form->old('image_alt') }}"
                                     placeholder="Описание изображения"
                             >
 
@@ -984,7 +1009,7 @@
                                     class="form-control"
                                     id="new_student_group_title"
                                     name="title"
-                                    value="{{ old('title') }}"
+                                    value="{{ $form->old('title') }}"
                                     placeholder="Например: Новички"
                                     required
                             >
@@ -1002,7 +1027,7 @@
                                     class="form-control"
                                     id="new_student_group_sort_order"
                                     name="sort_order"
-                                    value="{{ old('sort_order', 0) }}"
+                                    value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
                             >
 
@@ -1015,37 +1040,8 @@
                             </label>
 
                             <div id="new_student_group_items">
-
-                                <div class="input-group mb-2">
-
-                                    <input
-                                            type="text"
-                                            class="form-control"
-                                            name="items[0][text]"
-                                            placeholder="Текст пункта"
-                                    >
-
-                                    <input
-                                            type="hidden"
-                                            name="items[0][sort_order]"
-                                            value="0"
-                                    >
-
-                                    <div class="input-group-append">
-
-                                        <button
-                                                type="button"
-                                                class="btn btn-danger remove-student-group-item"
-                                        >
-                                            Удалить
-                                        </button>
-
-                                    </div>
-
-                                </div>
-
+                                <x-admin-student-group-items :items="$form->rows('items', [['text' => '', 'sort_order' => 0]])" />
                             </div>
-
                             <button
                                     type="button"
                                     class="btn btn-outline-secondary btn-sm add-student-group-item"
@@ -1103,6 +1099,10 @@
                             enctype="multipart/form-data"
                     >
                         @csrf
+                        @php($form = $forms->scope('admin.school.student-group.update', $studentGroup->id))
+                        @if($form->active())
+                            <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                        @endif
                         @method('PATCH')
 
                         <div class="card-body">
@@ -1166,7 +1166,7 @@
                                             class="form-control"
                                             id="student_group_image_alt_{{ $studentGroup->id }}"
                                             name="image_alt"
-                                            value="{{ old('image_alt', $studentGroup->image_alt) }}"
+                                            value="{{ $form->old('image_alt', $studentGroup->image_alt) }}"
                                             placeholder="Описание изображения"
                                     >
 
@@ -1183,7 +1183,7 @@
                                             class="form-control"
                                             id="student_group_title_{{ $studentGroup->id }}"
                                             name="title"
-                                            value="{{ old('title', $studentGroup->title) }}"
+                                            value="{{ $form->old('title', $studentGroup->title) }}"
                                             required
                                     >
 
@@ -1200,7 +1200,7 @@
                                             class="form-control"
                                             id="student_group_sort_order_{{ $studentGroup->id }}"
                                             name="sort_order"
-                                            value="{{ old('sort_order', $studentGroup->sort_order) }}"
+                                            value="{{ $form->old('sort_order', $studentGroup->sort_order) }}"
                                             min="0"
                                     >
 
@@ -1217,74 +1217,7 @@
                                             class="student-group-items"
                                     >
 
-                                        @forelse($studentGroup->items as $item)
-
-                                            <div class="input-group mb-2">
-
-                                                <input
-                                                        type="hidden"
-                                                        name="items[{{ $item->id }}][id]"
-                                                        value="{{ $item->id }}"
-                                                >
-
-                                                <input
-                                                        type="text"
-                                                        class="form-control"
-                                                        name="items[{{ $item->id }}][text]"
-                                                        value="{{ $item->text }}"
-                                                        placeholder="Текст пункта"
-                                                >
-
-                                                <input
-                                                        type="hidden"
-                                                        name="items[{{ $item->id }}][sort_order]"
-                                                        value="{{ $item->sort_order }}"
-                                                >
-
-                                                <div class="input-group-append">
-
-                                                    <button
-                                                            type="button"
-                                                            class="btn btn-danger remove-student-group-item"
-                                                    >
-                                                        Удалить
-                                                    </button>
-
-                                                </div>
-
-                                            </div>
-
-                                        @empty
-
-                                            <div class="input-group mb-2">
-
-                                                <input
-                                                        type="text"
-                                                        class="form-control"
-                                                        name="items[new_0][text]"
-                                                        placeholder="Текст пункта"
-                                                >
-
-                                                <input
-                                                        type="hidden"
-                                                        name="items[new_0][sort_order]"
-                                                        value="0"
-                                                >
-
-                                                <div class="input-group-append">
-
-                                                    <button
-                                                            type="button"
-                                                            class="btn btn-danger remove-student-group-item"
-                                                    >
-                                                        Удалить
-                                                    </button>
-
-                                                </div>
-
-                                            </div>
-
-                                        @endforelse
+                                        <x-admin-student-group-items :items="$form->rows('items', $studentGroup->items->isEmpty() ? [['text' => '', 'sort_order' => 0]] : $studentGroup->items)" />
 
                                     </div>
 

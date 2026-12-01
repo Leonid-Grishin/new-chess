@@ -1,4 +1,5 @@
 @extends('layouts.admin')
+@inject('forms', 'App\Services\AdminFormState')
 
 @section('title', 'Админка - Клуб')
 
@@ -43,6 +44,10 @@
               enctype="multipart/form-data">
 
             @csrf
+            @php($form = $forms->scope('admin.club.slider.store'))
+            @if($form->active())
+                <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+            @endif
 
             <div class="card-body">
                 <div class="row mt-3">
@@ -85,7 +90,7 @@
                         <input type="text"
                                class="form-control"
                                name="alt"
-                               id="slideAlt"
+                               id="slideAlt" value="{{ $form->old('alt') }}"
                                placeholder="Описание фото для SEO">
                     </div>
 
@@ -98,7 +103,7 @@
                                class="form-control"
                                name="sort"
                                id="slideSort"
-                               value="0">
+                               value="{{ $form->old('sort', 0) }}">
                     </div>
 
                 </div>
@@ -154,6 +159,10 @@
                               action="{{ route('admin.club.slider.update', $slide->id) }}">
 
                             @csrf
+                            @php($form = $forms->scope('admin.club.slider.update', $slide->id))
+                            @if($form->active())
+                                <p class="text-info">Введённые значения восстановлены для этой формы.</p>
+                            @endif
                             @method('PATCH')
 
                             <div class="form-group">
@@ -165,7 +174,7 @@
                                        class="form-control"
                                        name="alt"
                                        id="alt_{{ $slide->id }}"
-                                       value="{{ $slide->alt }}">
+                                       value="{{ $form->old('alt', $slide->alt) }}">
                             </div>
 
                             <div class="form-group">
@@ -177,7 +186,7 @@
                                        class="form-control"
                                        name="sort"
                                        id="sort_{{ $slide->id }}"
-                                       value="{{ $slide->sort }}">
+                                       value="{{ $form->old('sort', $slide->sort) }}">
                             </div>
 
                             <div class="custom-control custom-switch mb-3">
@@ -190,7 +199,7 @@
                                        id="active_{{ $slide->id }}"
                                        name="is_active"
                                        value="1"
-                                        {{ $slide->is_active ? 'checked' : '' }}>
+                                        {{ $form->checked('is_active', $slide->is_active) ? 'checked' : '' }}>
 
                                 <label class="custom-control-label"
                                        for="active_{{ $slide->id }}">
@@ -258,6 +267,10 @@
                           enctype="multipart/form-data">
 
                         @csrf
+                        @php($form = $forms->scope('admin.club.address.update', $address->id))
+                        @if($form->active())
+                            <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                        @endif
                         @method('PATCH')
 
                         <div class="card-body">
@@ -273,7 +286,7 @@
                                            class="form-control"
                                            id="title_{{ $address->id }}"
                                            name="title"
-                                           value="{{ old('title', $address->title) }}">
+                                           value="{{ $form->old('title', $address->title) }}">
                                 </div>
 
                                 <div class="form-group col-md-6">
@@ -285,7 +298,7 @@
                                            class="form-control"
                                            id="name_{{ $address->id }}"
                                            name="name"
-                                           value="{{ old('name', $address->name) }}">
+                                           value="{{ $form->old('name', $address->name) }}">
                                 </div>
 
                                 <div class="form-group col-md-8">
@@ -297,7 +310,7 @@
                                            class="form-control"
                                            id="address_{{ $address->id }}"
                                            name="address"
-                                           value="{{ old('address', $address->address) }}">
+                                           value="{{ $form->old('address', $address->address) }}">
                                 </div>
 
                                 <div class="form-group col-md-4">
@@ -309,7 +322,7 @@
                                            class="form-control"
                                            id="address_link_{{ $address->id }}"
                                            name="address_link"
-                                           value="{{ old('address_link', $address->address_link) }}"
+                                           value="{{ $form->old('address_link', $address->address_link) }}"
                                            placeholder="https://yandex.ru/maps/...">
                                 </div>
 
@@ -322,7 +335,7 @@
                                            class="form-control"
                                            id="sort_order_{{ $address->id }}"
                                            name="sort_order"
-                                           value="{{ old('sort_order', $address->sort_order) }}"
+                                           value="{{ $form->old('sort_order', $address->sort_order) }}"
                                            min="0">
                                 </div>
 
@@ -371,7 +384,7 @@
                                            class="form-control"
                                            id="image_1_alt_{{ $address->id }}"
                                            name="image_1_alt"
-                                           value="{{ old('image_1_alt', $address->image_1_alt) }}">
+                                           value="{{ $form->old('image_1_alt', $address->image_1_alt) }}">
                                 </div>
 
 
@@ -408,7 +421,7 @@
                                            class="form-control"
                                            id="image_2_alt_{{ $address->id }}"
                                            name="image_2_alt"
-                                           value="{{ old('image_2_alt', $address->image_2_alt) }}">
+                                           value="{{ $form->old('image_2_alt', $address->image_2_alt) }}">
                                 </div>
 
                             </div>
@@ -438,7 +451,7 @@
                                                    class="form-control"
                                                    id="feature_title_{{ $feature->id }}"
                                                    name="features[{{ $feature->id }}][title]"
-                                                   value="{{ old('features.' . $feature->id . '.title', $feature->title) }}">
+                                                   value="{{ $form->item('features', $feature, 'title') }}">
                                         </div>
 
                                         <div class="form-group col-md-6">
@@ -449,7 +462,7 @@
                                             <textarea class="form-control"
                                                       id="feature_description_{{ $feature->id }}"
                                                       name="features[{{ $feature->id }}][description]"
-                                                      rows="2">{{ old('features.' . $feature->id . '.description', $feature->description) }}</textarea>
+                                                      rows="2">{{ $form->item('features', $feature, 'description') }}</textarea>
                                         </div>
 
                                         <div class="form-group col-md-2">
@@ -461,7 +474,7 @@
                                                    class="form-control"
                                                    id="feature_sort_{{ $feature->id }}"
                                                    name="features[{{ $feature->id }}][sort_order]"
-                                                   value="{{ old('features.' . $feature->id . '.sort_order', $feature->sort_order) }}"
+                                                   value="{{ $form->item('features', $feature, 'sort_order') }}"
                                                    min="0">
                                         </div>
 
@@ -477,7 +490,7 @@
                                             <input type="checkbox"
                                                    name="features[{{ $feature->id }}][is_active]"
                                                    value="1"
-                                                    {{ $feature->is_active ? 'checked' : '' }}>
+                                                    {{ $form->itemChecked('features', $feature) ? 'checked' : '' }}>
                                         </div>
 
                                     </div>
@@ -524,6 +537,10 @@
                   enctype="multipart/form-data">
 
                 @csrf
+                @php($form = $forms->scope('admin.club.online-block.update'))
+                @if($form->active())
+                    <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                @endif
                 @method('PATCH')
 
                 <div class="card-body">
@@ -540,7 +557,7 @@
                                    class="form-control"
                                    id="online_block_title"
                                    name="title"
-                                   value="{{ old('title', $onlineBlock?->title) }}"
+                                   value="{{ $form->old('title', $onlineBlock?->title) }}"
                                    placeholder="Доступно онлайн обучение"
                                    required>
                         </div>
@@ -555,7 +572,7 @@
                                    class="form-control"
                                    id="online_block_image_alt"
                                    name="image_alt"
-                                   value="{{ old('image_alt', $onlineBlock?->image_alt) }}"
+                                   value="{{ $form->old('image_alt', $onlineBlock?->image_alt) }}"
                                    placeholder="Описание изображения для SEO">
                         </div>
 
@@ -635,7 +652,7 @@
                                                 id="online_item_text_{{ $item->id }}"
                                                 name="items[{{ $item->id }}][text]"
                                                 rows="3"
-                                                required>{{ old('items.' . $item->id . '.text', $item->text) }}</textarea>
+                                                required>{{ $form->item('items', $item, 'text') }}</textarea>
                                     </div>
 
                                     <div class="form-group col-md-2 mb-0">
@@ -647,7 +664,7 @@
                                                class="form-control"
                                                id="online_item_sort_{{ $item->id }}"
                                                name="items[{{ $item->id }}][sort_order]"
-                                               value="{{ old('items.' . $item->id . '.sort_order', $item->sort_order) }}"
+                                               value="{{ $form->item('items', $item, 'sort_order') }}"
                                                min="0">
                                     </div>
 
@@ -663,7 +680,7 @@
                                                    id="online_item_active_{{ $item->id }}"
                                                    name="items[{{ $item->id }}][is_active]"
                                                    value="1"
-                                                    {{ $item->is_active ? 'checked' : '' }}>
+                                                    {{ $form->itemChecked('items', $item) ? 'checked' : '' }}>
 
                                             <label class="custom-control-label"
                                                    for="online_item_active_{{ $item->id }}">
@@ -715,6 +732,10 @@
                   enctype="multipart/form-data">
 
                 @csrf
+                @php($form = $forms->scope('admin.club.camp-block.update'))
+                @if($form->active())
+                    <p class="text-info">Введённые значения восстановлены для этой формы. Файлы для загрузки выберите повторно.</p>
+                @endif
                 @method('PATCH')
 
                 <div class="card-body">
@@ -731,7 +752,7 @@
                                    class="form-control"
                                    id="camp_block_title"
                                    name="title"
-                                   value="{{ old('title', $campBlock?->title) }}"
+                                   value="{{ $form->old('title', $campBlock?->title) }}"
                                    placeholder="Шахматный лагерь"
                                    required>
                         </div>
@@ -746,7 +767,7 @@
                                       id="camp_block_description"
                                       name="description"
                                       rows="3"
-                                      placeholder="Описание блока">{{ old('description', $campBlock?->description) }}</textarea>
+                                      placeholder="Описание блока">{{ $form->old('description', $campBlock?->description) }}</textarea>
                         </div>
 
                     </div>
@@ -805,7 +826,7 @@
                                    class="form-control"
                                    id="camp_image_1_alt"
                                    name="image_1_alt"
-                                   value="{{ old('image_1_alt', $campBlock?->image_1_alt) }}">
+                                   value="{{ $form->old('image_1_alt', $campBlock?->image_1_alt) }}">
                         </div>
 
                         {{-- Второе изображение --}}
@@ -854,7 +875,7 @@
                                    class="form-control"
                                    id="camp_image_2_alt"
                                    name="image_2_alt"
-                                   value="{{ old('image_2_alt', $campBlock?->image_2_alt) }}">
+                                   value="{{ $form->old('image_2_alt', $campBlock?->image_2_alt) }}">
                         </div>
 
                     </div>
@@ -886,7 +907,7 @@
                                                class="form-control"
                                                id="camp_item_title_{{ $item->id }}"
                                                name="items[{{ $item->id }}][title]"
-                                               value="{{ old('items.' . $item->id . '.title', $item->title) }}"
+                                               value="{{ $form->item('items', $item, 'title') }}"
                                                required>
                                     </div>
 
@@ -899,7 +920,7 @@
                                                   id="camp_item_description_{{ $item->id }}"
                                                   name="items[{{ $item->id }}][description]"
                                                   rows="3"
-                                                  required>{{ old('items.' . $item->id . '.description', $item->description) }}</textarea>
+                                                  required>{{ $form->item('items', $item, 'description') }}</textarea>
                                     </div>
 
                                     <div class="form-group col-md-2">
@@ -911,7 +932,7 @@
                                                class="form-control"
                                                id="camp_item_sort_{{ $item->id }}"
                                                name="items[{{ $item->id }}][sort_order]"
-                                               value="{{ old('items.' . $item->id . '.sort_order', $item->sort_order) }}"
+                                               value="{{ $form->item('items', $item, 'sort_order') }}"
                                                min="0">
                                     </div>
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\AdminFormState;
 use App\Models\Promo;
 use App\Models\SchoolGoal;
 use App\Models\SchoolSlider;
@@ -73,6 +74,7 @@ class SchoolController extends Controller
 
     public function storePromo(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'image' => [
                 'bail',
@@ -123,6 +125,7 @@ class SchoolController extends Controller
         Request $request,
         Promo $promo
     ) {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'image' => [
                 'bail',
@@ -189,6 +192,7 @@ class SchoolController extends Controller
 
     public function storeSchoolSlider(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $this->validateSchoolSlider(
             $request,
             true
@@ -213,6 +217,7 @@ class SchoolController extends Controller
         Request $request,
         SchoolSlider $schoolSlider
     ) {
+        AdminFormState::remember($request);
         $validated = $this->validateSchoolSlider($request);
 
         $this->saveWithImages($request, $this->galleryImages, ['image', 'image_big'], function (array $names, array &$old) use ($validated, $schoolSlider) {
@@ -284,6 +289,7 @@ class SchoolController extends Controller
 
     public function updateSchoolGoal(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
                 'required',
@@ -348,6 +354,7 @@ class SchoolController extends Controller
      */
     public function storeStudentGroup(Request $request)
     {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'image' => [
                 'bail',
@@ -413,6 +420,7 @@ class SchoolController extends Controller
         Request $request,
         StudentGroup $studentGroup
     ) {
+        AdminFormState::remember($request);
         $validated = $request->validate([
             'image' => [
                 'bail',
