@@ -8,7 +8,9 @@
     <section class="content-header">
         <div class="container-fluid">
             <p><span class="text-info">Синим цветом</span> примеры как нужно написать или важные пометки</p>
-            <p class="text-danger">Лучше менять и добавлять эллементы поочередно. Что-то поменял, сохранил, добавил чуть чуть и снова сохранил. Чтобы не получилось так что час добавлял а потом сброислось и заново нужно работать</p>
+            @if($restoringCampForm)
+                <p class="text-info">Введённые значения и списки восстановлены. Фотографии и видео для загрузки нужно выбрать повторно.</p>
+            @endif
             <div class="mb-2">
                 <h1 class="h1 text-center">Страница "Лагерь"</h1>
             </div>
@@ -151,7 +153,7 @@
                                     <div class="form-group mt-2 d-flex flex-column justify-content-between" style="margin: 0 10px; width: 100%;">
                                         <label class="camp-features__description__label d-flex flex-column justify-content-between mb-0" style="height: 100%">
                                             <span>Большой текст для пункта<br><span class="text-info">КАЖДЫЙ абзац нужно обернуть в теги. &lt;p&gt;Пример абзаца&lt;/p&gt;</span></span>
-                                            <textarea type="text" class="form-control camp-features__description__input" rows="10"  name="{{ "campFeatures[".$i."][description]" }}">{!! $features[$i]->description !!}</textarea>
+                                            <textarea type="text" class="form-control camp-features__description__input" rows="10"  name="{{ "campFeatures[".$i."][description]" }}">{{ $features[$i]->description }}</textarea>
                                         </label>
                                     </div>
 
@@ -160,14 +162,13 @@
                                         <div class="custom-file">
                                             <label class="custom-file-label" data-browse="Выбрать">
                                                 <span>Выберите изображение</span>
-                                                <input type="file" class="custom-file-input camp-features__image__input" name="{{ "campFeatures[".$i."][features_image]" }}" accept=".jpg">
+                                                <input type="file" class="custom-file-input camp-features__image__input" name="{{ "campFeatures[".$i."][features_image]" }}" accept=".jpg" @required(!$features[$i]->id)>
                                             </label>
                                         </div>
-                                        <img class="mt-3 camp-features__image" src="/@if( $features[$i]->features_image ){{$features[$i]->features_image}}@else {{ asset('images/admin/news-no-image.jpg') }} @endif" alt="Загруженное изображение" width="240">
+                                        <img class="mt-3 camp-features__image" src="{{ $features[$i]->features_image ? asset($features[$i]->features_image) : asset('images/admin/news-no-image.jpg') }}" alt="Загруженное изображение" width="240">
                                     </div>
                                 </div>
 
-                                @if(count($features[$i]->items) > 0)
                                     <div class="mt-5 camp-feature-items-container">
                                         <div class="visually-hidden camp-feature-item-number" data-campfeaturenumber="{{ $i }}"></div>
                                         <button class="camp-add-feature-items bg-success" type="button">Добавить плашку на фото</button>
@@ -199,7 +200,6 @@
                                             </div>
                                         @endfor
                                     </div>
-                                @endif
 
 
                             <div class="d-flex justify-content-center ml-3" style="margin-top: 40px">

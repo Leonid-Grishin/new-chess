@@ -14,6 +14,7 @@ use App\Models\CampScheduleEducation;
 use App\Models\CampScheduleMeal;
 use App\Services\CampFeatureImageStorage;
 use App\Services\CampContentValidator;
+use App\Services\CampEditForm;
 use App\Services\CampIntroFileStorage;
 use App\Services\CampSliderUpdater;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class CampController extends Controller
     {
         //return view('admin.camp');
     }
-    public function edit()
+    public function edit(Request $request, CampEditForm $form)
     {
         $camp = Camp::firstOrFail();
         $prices = CampPrice::orderBy('order')->get();
@@ -44,20 +45,23 @@ class CampController extends Controller
             ->with('items')
             ->get();
 
-       return view('admin.camp', [
-           'camp' => $camp,
-           'prices' => $prices,
-           'priceIncludes' => $priceIncludes,
-           'educations' => $educations,
-           'meals' => $meals,
-           'activities' => $activities,
-           'features' => $features,
-           ]);
+        $data = $form->restore($request, $camp, [
+            'campPrices' => $prices, 'campPriceIncludes' => $priceIncludes,
+            'campEducations' => $educations, 'campMeals' => $meals,
+            'campActivities' => $activities, 'campFeatures' => $features,
+        ]);
+        return view('admin.camp', [
+            'camp' => $data['camp'], 'restoringCampForm' => $data['restoringCampForm'],
+            'prices' => $data['lists']['campPrices'], 'priceIncludes' => $data['lists']['campPriceIncludes'],
+            'educations' => $data['lists']['campEducations'], 'meals' => $data['lists']['campMeals'],
+            'activities' => $data['lists']['campActivities'], 'features' => $data['lists']['campFeatures'],
+        ]);
     }
 
     public function update(Request $request, CampContentValidator $content)
     {
         $camp = Camp::firstOrFail();
+        $request->merge([CampEditForm::SOURCE => '1']);
         $this->validateIntroFiles($request);
         $this->validateLists($request, [
             'campPrices' => 'camp_prices',
