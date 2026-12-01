@@ -4,18 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\News;
-use App\Src\Functions;
+use App\Services\NewsImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 
 class NewsController extends Controller
 {
 
-    public function __construct(Request $request)
+    public function __construct(private NewsImageStorage $images)
     {
-        //dump($request->route()->getName());
     }
 
     /**
@@ -40,33 +38,13 @@ class NewsController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $rules = [
-            'date' => ['required', 'date'],
-            'title' => ['required'],
-            'link' => ['required'],
-            'image' => ['required', 'mimes:jpg'],
-        ];
+        $data = $this->validatedData($request, true);
 
-        $messages = [
-            'date.required' => 'Укажите Дату',
-            'date.date' => 'Не верный формат даты',
-            'title.required' => 'Укажите Заголовок',
-            'link.required' => 'Укажите Ссылку',
-            'image.required' => 'Добавьте Изображение',
-            'image.mimes' => 'Изображение должно быть в формате jpg'
-        ];
+        return $this->saveWithImage($request, $data, function (array $data) {
+            News::create($data);
 
-        $request->validate($rules, $messages);
-        $data = $request->all();
-
-        if($request->hasFile('image')) {
-            $data['image'] = $request->file('image')->store('images/news');
-        }
-
-        $new = News::create($data);
-        Functions::createWebp($new->image);
-
-        return redirect()->route('admin.news')->with('success', 'Новость добавлена');
+            return redirect()->route('admin.news')->with('success', 'Новость добавлена');
+        });
     }
 
     /**
@@ -93,44 +71,14 @@ class NewsController extends Controller
      */
     public function update(Request $request, string $id): RedirectResponse
     {
-        $rules = [
-            'date' => ['required', 'date'],
-            'title' => ['required'],
-            'link' => ['required'],
-            'image' => ['mimes:jpg'],
-        ];
-
-        $messages = [
-            'date.required' => 'Укажите Дату',
-            'date.date' => 'Не верный формат даты',
-            'title.required' => 'Укажите Заголовок',
-            'link.required' => 'Укажите Ссылку',
-            'image.mimes' => 'Изображение должно быть в формате jpg',
-        ];
-
         $new = News::findOrFail($id);
-        $request->validate($rules, $messages);
+        $data = $this->validatedData($request, false);
 
-        $data = $request->all();
-        if($request->hasFile('image')) {
-            if (File::exists($new->image) && $new->image !== 'images/news/default-news.jpg') {
-                File::delete($new->image);
+        return $this->saveWithImage($request, $data, function (array $data) use ($new) {
+            $new->update($data);
 
-                $dir = pathinfo($new->image, PATHINFO_DIRNAME);
-                $name = pathinfo($new->image, PATHINFO_FILENAME);
-                $dest = "{$dir}/{$name}.webp";
-
-                if(File::exists($dest) && $dest !== 'images/news/default-news.webp') {
-                    File::delete($dest);
-                }
-            }
-            $data['image'] = $request->file('image')->store('images/news');
-        }
-        $new->update($data);
-
-        Functions::createWebp($new->image);
-
-        return redirect()->route('admin.news')->with('success', 'Новость обновлена');
+            return redirect()->route('admin.news')->with('success', 'Новость обновлена');
+        }, $new->image);
     }
 
     /**
@@ -140,19 +88,56 @@ class NewsController extends Controller
     public function destroy($id)
     {
         $new = News::findOrFail($id);
-        if (File::exists($new->image) && $new->image !== 'images/news/default-news.jpg') {
-            File::delete($new->image);
+        $oldImage = $new->image;
+        $new->delete();
+        $this->images->deleteIfUnused($oldImage);
 
-            $dir = pathinfo($new->image, PATHINFO_DIRNAME);
-            $name = pathinfo($new->image, PATHINFO_FILENAME);
-            $dest = "{$dir}/{$name}.webp";
+        return redirect()->route('admin.news')->with('success', 'Новость удалена');
+    }
 
-            if (File::exists($dest) && $dest !== 'images/news/default-news.webp') {
-                File::delete($dest);
+    private function validatedData(Request $request, bool $imageRequired): array
+    {
+        return $request->validate([
+            'date' => ['required', 'date'],
+            'title' => ['required'],
+            'link' => ['required'],
+            'image' => ['bail', $imageRequired ? 'required' : 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+        ], [
+            'date.required' => 'Укажите Дату',
+            'date.date' => 'Не верный формат даты',
+            'title.required' => 'Укажите Заголовок',
+            'link.required' => 'Укажите Ссылку',
+            'image.required' => 'Добавьте Изображение',
+            'image.image' => 'Изображение должно быть фотографией JPG.',
+            'image.mimes' => 'Изображение должно быть в формате JPG (.jpg).',
+            'image.extensions' => 'Изображение должно иметь расширение .jpg.',
+            'image.max' => 'Изображение не должно превышать 5 МБ.',
+        ]);
+    }
+
+    private function saveWithImage(Request $request, array $data, callable $save, ?string $oldImage = null): RedirectResponse
+    {
+        unset($data['image']);
+        $newImage = null;
+
+        try {
+            if ($request->hasFile('image')) {
+                $newImage = $this->images->store($request->file('image'));
+                $data['image'] = $newImage;
             }
+
+            $response = DB::transaction(fn () => $save($data));
+        } catch (\Throwable $exception) {
+            if ($newImage !== null) {
+                $this->images->discard($newImage);
+            }
+            throw $exception;
         }
 
-        $new->delete();
-        return redirect()->route('admin.news')->with('success', 'Новость удалена');
+        if ($newImage !== null) {
+            $this->images->deleteIfUnused($oldImage);
+        }
+
+        return $response;
     }
 }

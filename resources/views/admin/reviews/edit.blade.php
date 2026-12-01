@@ -23,10 +23,10 @@
 
             <div class="card-body">
                 <div class="form-group">
-                    <div class="mb-2"><b>Изображение для видео, 740х430, jpg</b></div>
+                    <div class="mb-2"><b>Изображение для видео, 740х430 JPG (.jpg), до 5 МБ</b></div>
                     <img class="mb-2 mr-3" src="{{ asset($review->poster) }}" alt="Обложка" width="200" id="uploadedImage">
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('poster') is-invalid @enderror" id="inputImage" name="poster">
+                        <input type="file" class="custom-file-input @error('poster') is-invalid @enderror" id="inputImage" name="poster" accept=".jpg">
                         <label class="custom-file-label" for="inputImage" data-browse="Выбрать">Выберите изображение</label>
                         @error('poster')
                         <div class="invalid-feedback">{{ $message }}</div>
@@ -34,10 +34,10 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <div class="mb-2"><b>Видео, mp4</b></div>
+                    <div class="mb-2"><b>Видео MP4 (.mp4), до 200 МБ</b></div>
                     <video class="mr-3" src="{{ asset($review->video) }}" controls  width="340" id="uploadedVideo"></video>
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('video') is-invalid @enderror" id="inputVideo" name="video">
+                        <input type="file" class="custom-file-input @error('video') is-invalid @enderror" id="inputVideo" name="video" accept=".mp4">
                         <label class="custom-file-label" for="inputVideo" data-browse="Выбрать">Выберите видео</label>
                         @error('video')
                         <div class="invalid-feedback">{{ $message }}</div>

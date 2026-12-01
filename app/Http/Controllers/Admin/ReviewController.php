@@ -4,14 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
-use App\Src\Functions;
+use App\Services\ReviewFileStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 
 class ReviewController extends Controller
 {
+    private const MAX_VIDEO_KILOBYTES = 200 * 1024;
+
+    public function __construct(private ReviewFileStorage $files)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -34,34 +39,13 @@ class ReviewController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $rules = [
-            'description' => 'required',
-            'poster' => ['required', 'mimes:jpg'],
-            'video' => ['required', 'mimes:mp4'],
-        ];
+        $data = $this->validatedData($request, true);
 
-        $messages = [
-            'description.required' => 'Добавьте описание',
-            'poster.required' => 'Добавьте обложку для видео',
-            'poster.mimes' => 'Обложка для видео должна быть в формате jpg',
-            'video.required' => 'Добавьте видео',
-            'video.mimes' => 'Видео должно быть в формате mp4',
-        ];
+        return $this->saveWithFiles($request, $data, function (array $data) {
+            Review::create($data);
 
-        $request->validate($rules, $messages);
-        $data = $request->all();
-
-        if($request->hasFile('poster')) {
-            $data['poster'] = $request->file('poster')->store('video');
-        }
-        if($request->hasFile('video')) {
-            $data['video'] = $request->file('video')->store('video');
-        }
-
-        Review::create($data);
-        //Functions::createWebp($review->poster);
-
-        return redirect()->route('admin.reviews')->with('success', 'Отзыв добавлен');
+            return redirect()->route('admin.reviews')->with('success', 'Отзыв добавлен');
+        });
     }
 
     /**
@@ -89,41 +73,14 @@ class ReviewController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        $rules = [
-            'description' => 'required',
-            'poster' => ['mimes:jpg'],
-            'video' => ['mimes:mp4'],
-        ];
-
-        $messages = [
-            'description.required' => 'Добавьте описание',
-            'poster.mimes' => 'Обложка для видео должна быть в формате jpg',
-            'video.mimes' => 'Видео должно быть в формате mp4',
-        ];
-
         $review = Review::findOrFail($id);
-        $request->validate($rules, $messages);
-        $data = $request->all();
+        $data = $this->validatedData($request, false);
 
-        if ($request->hasFile('poster')) {
-            if (File::exists($review->poster)) {
-                File::delete($review->poster);
-            }
+        return $this->saveWithFiles($request, $data, function (array $data) use ($review) {
+            $review->update($data);
 
-            $data['poster'] = $request->file('poster')->store('video');
-        }
-
-        if ($request->hasFile('video')) {
-            if (File::exists($review->video)) {
-                File::delete($review->video);
-            }
-
-            $data['video'] = $request->file('video')->store('video');
-        }
-
-        $review->update($data);
-
-        return redirect()->route('admin.reviews')->with('success', 'Отзыв обновлен');
+            return redirect()->route('admin.reviews')->with('success', 'Отзыв обновлен');
+        }, [$review->poster, $review->video]);
     }
 
     /**
@@ -133,15 +90,65 @@ class ReviewController extends Controller
     public function destroy($id)
     {
         $review = Review::findOrFail($id);
-        if (File::exists($review->poster)) {
-            File::delete($review->poster);
-        }
-
-        if (File::exists($review->video)) {
-            File::delete($review->video);
-        }
-
+        $oldFiles = [$review->poster, $review->video];
         $review->delete();
+        foreach (array_unique($oldFiles) as $path) {
+            $this->files->deleteIfUnused($path);
+        }
+
         return redirect()->route('admin.reviews')->with('success', 'Отзыв Удален');
+    }
+
+    private function validatedData(Request $request, bool $filesRequired): array
+    {
+        return $request->validate([
+            'name' => ['nullable', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'poster' => ['bail', $filesRequired ? 'required' : 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+            'video' => ['bail', $filesRequired ? 'required' : 'nullable', 'file', 'mimes:mp4', 'extensions:mp4', 'max:'.self::MAX_VIDEO_KILOBYTES],
+        ], [
+            'name.string' => 'Укажите имя текстом.',
+            'name.max' => 'Имя не должно быть длиннее 255 символов.',
+            'description.required' => 'Добавьте описание',
+            'description.string' => 'Укажите описание текстом.',
+            'poster.required' => 'Добавьте обложку для видео',
+            'poster.image' => 'Обложка должна быть изображением JPG.',
+            'poster.mimes' => 'Обложка должна быть в формате JPG (.jpg).',
+            'poster.extensions' => 'Обложка должна иметь расширение .jpg.',
+            'poster.max' => 'Обложка не должна превышать 5 МБ.',
+            'video.required' => 'Добавьте видео',
+            'video.file' => 'Загрузите видеофайл MP4.',
+            'video.mimes' => 'Видео должно быть в формате MP4 (.mp4).',
+            'video.extensions' => 'Видео должно иметь расширение .mp4.',
+            'video.max' => 'Видео не должно превышать 200 МБ.',
+        ]);
+    }
+
+    private function saveWithFiles(Request $request, array $data, callable $save, array $oldFiles = []): RedirectResponse
+    {
+        unset($data['poster'], $data['video']);
+        $files = [];
+
+        try {
+            foreach (['poster' => 'jpg', 'video' => 'mp4'] as $field => $extension) {
+                if ($request->hasFile($field)) {
+                    $files[$field] = $this->files->store($request->file($field), $extension);
+                }
+            }
+
+            $data = array_merge($data, $files);
+            $response = DB::transaction(fn () => $save($data));
+        } catch (\Throwable $exception) {
+            foreach ($files as $path) {
+                $this->files->discard($path);
+            }
+            throw $exception;
+        }
+
+        foreach (array_unique($oldFiles) as $path) {
+            $this->files->deleteIfUnused($path);
+        }
+
+        return $response;
     }
 }

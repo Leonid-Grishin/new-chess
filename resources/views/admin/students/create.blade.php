@@ -25,10 +25,10 @@
                 <h2 class="h4 col-md-12 mb-4 border-bottom">Общая информация</h2>
 
                 <div class="form-group col-md-12">
-                    <div class="mb-2"><b>Изображение, 110х110 jpg</b></div>
+                    <div class="mb-2"><b>Изображение, 110х110 JPG (.jpg), до 5 МБ</b></div>
                     <img class="mb-2 rounded-circle" src="{{ asset('images/students/default-photo.jpg') }}" alt="Изображение ученика" width="110" id="uploadedImage">
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('photo') is-invalid @enderror" id="inputImage" name="photo">
+                        <input type="file" class="custom-file-input @error('photo') is-invalid @enderror" id="inputImage" name="photo" accept=".jpg">
                         <label class="custom-file-label" for="inputImage" data-browse="Выбрать">Выберите изображение</label>
                         @error('photo')
                         <div class="invalid-feedback">{{ $message }}</div>

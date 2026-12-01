@@ -40,14 +40,14 @@
                     <label for="inputLink">Ссылка</label>
                     <input type="text" class="form-control @error('link') is-invalid @enderror" id="inputLink" name="link" placeholder="Ссылка" value="{{ $new->link }}">
                     @error('link')
-                    <div class="invalid-feedback">{{ $new->link }}</div>
+                    <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group">
                     <img id="uploadedImage" class="mt-4 mb-3 mr-3" src="{{ asset($new->image) }}" alt="{{ $new->title }}" width="240">
-                    <div>Изображение, 480х360 jpg</div>
+                    <div>Изображение, 480х360 JPG (.jpg), до 5 МБ</div>
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('image') is-invalid @enderror" id="inputImage" name="image">
+                        <input type="file" class="custom-file-input @error('image') is-invalid @enderror" id="inputImage" name="image" accept=".jpg">
                         <label class="custom-file-label" for="inputImage" data-browse="Выбрать">Выберите изображение</label>
                         @error('image')
                         <div class="invalid-feedback">{{ $message }}</div>

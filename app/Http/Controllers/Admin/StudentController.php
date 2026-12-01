@@ -4,15 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Student;
-use App\Src\Functions;
+use App\Services\StudentImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
 
 class StudentController extends Controller
 {
+    public function __construct(private StudentImageStorage $images)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -35,33 +38,13 @@ class StudentController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $rules = [
-            'name' => ['required'],
-            'birth_date' => ['nullable', 'date'],
-            'photo' => ['nullable', 'mimes:jpg'],
+        $this->validateFields($request);
 
-        ];
+        return $this->saveWithPhoto($request, function (array $data) {
+            Student::create($data);
 
-        $messages = [
-            'name.required' => 'Укажите Имя',
-            'birth_date.date' => 'Не верный формат даты',
-            'photo.mimes' => 'Изображение должно быть в формате jpg'
-        ];
-
-        $request->validate($rules, $messages);
-        $data = $request->all();
-
-        if ($request->hasFile('photo')) {
-            $data['photo'] = $request->file('photo')->store('images/students');
-        }
-
-        $student = Student::create($data);
-        Functions::createWebp($student->photo);
-
-        Cache::forget('ratingClassic');
-        Cache::forget('ratingRapid');
-
-        return redirect()->route('admin.students')->with('success', 'Ученик добавлен');
+            return redirect()->route('admin.students')->with('success', 'Ученик добавлен');
+        });
     }
 
     /**
@@ -90,44 +73,14 @@ class StudentController extends Controller
      */
     public function update(Request $request, $id): RedirectResponse
     {
-        $rules = [
-            'name' => ['required'],
-            'birth_date' => ['nullable', 'date'],
-            'photo' => ['mimes:jpg'],
-        ];
-
-        $messages = [
-            'name.required' => 'Укажите Имя',
-            'birth_date.date' => 'Не верный формат даты',
-            'photo.mimes' => 'Изображение должно быть в формате jpg'
-        ];
-
         $student = Student::findOrFail($id);
-        $request->validate($rules, $messages);
-        $data = $request->all();
+        $this->validateFields($request);
 
-        if ($request->hasFile('photo')) {
-            if (File::exists($student->photo) && $student->photo !== 'images/students/default-photo.jpg') {
-                File::delete($student->photo);
+        return $this->saveWithPhoto($request, function (array $data) use ($student) {
+            $student->update($data);
 
-                $dir = pathinfo($student->photo, PATHINFO_DIRNAME);
-                $name = pathinfo($student->photo, PATHINFO_FILENAME);
-                $dest = "{$dir}/{$name}.webp";
-
-                if(File::exists($dest) && $dest !== 'images/students/default-photo.webp') {
-                    File::delete($dest);
-                }
-            }
-            $data['photo'] = $request->file('photo')->store('images/students');
-        }
-
-        $student->update($data);
-        Functions::createWebp($student->photo);
-
-        Cache::forget('ratingClassic');
-        Cache::forget('ratingRapid');
-
-        return redirect()->route('admin.students')->with('success', 'Информация по ученику обновлена');
+            return redirect()->route('admin.students')->with('success', 'Информация по ученику обновлена');
+        }, $student->photo);
     }
 
     /**
@@ -157,19 +110,9 @@ class StudentController extends Controller
     public function destroyForever($id)
     {
         $student = Student::onlyTrashed()->findOrFail($id);
-        if (File::exists($student->photo) && $student->photo !== 'images/students/default-photo.jpg') {
-            File::delete($student->photo);
-
-            $dir = pathinfo($student->photo, PATHINFO_DIRNAME);
-            $name = pathinfo($student->photo, PATHINFO_FILENAME);
-            $dest = "{$dir}/{$name}.webp";
-
-            if (File::exists($dest) && $dest !== 'images/students/default-photo.webp') {
-                File::delete($dest);
-            }
-        }
-
+        $oldPhoto = $student->photo;
         $student->forceDelete();
+        $this->images->deleteIfUnused($oldPhoto);
 
         return redirect()->route('admin.students')->with('success',  'Ученик удален навсегда');
     }
@@ -186,6 +129,50 @@ class StudentController extends Controller
         Cache::forget('ratingRapid');
 
         return redirect()->route('admin.students')->with('success',  'Ученик восстановлен');
+    }
+
+    private function validateFields(Request $request): void
+    {
+        $request->validate([
+            'name' => ['required'],
+            'birth_date' => ['nullable', 'date'],
+            'photo' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+        ], [
+            'name.required' => 'Укажите Имя',
+            'birth_date.date' => 'Не верный формат даты',
+            'photo.image' => 'Фотография ученика должна быть изображением JPG.',
+            'photo.mimes' => 'Фотография ученика должна быть в формате JPG (.jpg).',
+            'photo.extensions' => 'Фотография ученика должна иметь расширение .jpg.',
+            'photo.max' => 'Фотография ученика не должна превышать 5 МБ.',
+        ]);
+    }
+
+    private function saveWithPhoto(Request $request, callable $save, ?string $oldPhoto = null): RedirectResponse
+    {
+        $data = $request->except(['photo']);
+        $newPhoto = null;
+
+        try {
+            if ($request->hasFile('photo')) {
+                $newPhoto = $this->images->store($request->file('photo'));
+                $data['photo'] = $newPhoto;
+            }
+
+            $response = DB::transaction(fn () => $save($data));
+        } catch (\Throwable $exception) {
+            if ($newPhoto !== null) {
+                $this->images->discard($newPhoto);
+            }
+            throw $exception;
+        }
+
+        if ($newPhoto !== null) {
+            $this->images->deleteIfUnused($oldPhoto);
+        }
+        Cache::forget('ratingClassic');
+        Cache::forget('ratingRapid');
+
+        return $response;
     }
 
     public function ratingUpdate()

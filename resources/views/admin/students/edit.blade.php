@@ -27,9 +27,9 @@
 
                 <img class="col-md-1 mb-3 rounded-circle" src="{{ asset($student->photo) }}" alt="{{ $student->name }}" id="uploadedImage">
                 <div class="form-group col-md-11">
-                    <div class="mb-2"><b>Изображение, 110х110 jpg</b></div>
+                    <div class="mb-2"><b>Изображение, 110х110 JPG (.jpg), до 5 МБ</b></div>
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('photo') is-invalid @enderror" id="inputImage" name="photo">
+                        <input type="file" class="custom-file-input @error('photo') is-invalid @enderror" id="inputImage" name="photo" accept=".jpg">
                         <label class="custom-file-label" for="inputImage" data-browse="Выбрать">Выберите изображение</label>
                         @error('photo')
                         <div class="invalid-feedback">{{ $message }}</div>
