@@ -18,6 +18,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AdminDynamicListsTest extends TestCase
@@ -204,13 +205,15 @@ class AdminDynamicListsTest extends TestCase
         $this->withoutExceptionHandling();
         $price = CampPrice::create($this->campLists()['campPrices'][1]);
 
+        DB::unprepared("CREATE TRIGGER reject_activity_insert BEFORE INSERT ON camp_schedule_activities BEGIN SELECT RAISE(FAIL, 'test SQL failure'); END");
         try {
             $this->post(route('admin.camp.update'), [
                 'campPrices' => [],
-                'campActivities' => [['order' => 1, 'title' => 'Missing required time']],
+                'campActivities' => [['order' => 1, 'title' => 'Activity', 'time' => '10:00']],
             ]);
-            $this->fail('The incomplete activity must fail its database constraint.');
+            $this->fail('The simulated database failure must abort the update.');
         } catch (QueryException $exception) {
+            $this->assertStringContainsString('test SQL failure', $exception->getMessage());
             $this->assertNotNull($price->fresh());
             $this->assertSame(0, CampScheduleActivity::count());
         }

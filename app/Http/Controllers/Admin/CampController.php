@@ -13,6 +13,7 @@ use App\Models\CampScheduleActivity;
 use App\Models\CampScheduleEducation;
 use App\Models\CampScheduleMeal;
 use App\Services\CampFeatureImageStorage;
+use App\Services\CampContentValidator;
 use App\Services\CampIntroFileStorage;
 use App\Services\CampSliderUpdater;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ class CampController extends Controller
            ]);
     }
 
-    public function update(Request $request)
+    public function update(Request $request, CampContentValidator $content)
     {
         $camp = Camp::firstOrFail();
         $this->validateIntroFiles($request);
@@ -71,6 +72,7 @@ class CampController extends Controller
         ]);
         $this->validateFeatureItems($request);
         $this->validateFeatureImages($request);
+        $content->validate($request);
 
         $files = [];
         $oldFiles = [];
@@ -165,17 +167,14 @@ class CampController extends Controller
 
         if(count($newCampPriceCards)) {
             foreach ($newCampPriceCards as $newCampPriceCard) {
+                $newCampPriceCard['is_discount'] = (int) ($newCampPriceCard['is_discount'] ?? false);
                 CampPrice::create($newCampPriceCard);
             }
         }
 
         if(count($remainCampPriceCards)) {
             foreach ($remainCampPriceCards as $campPrice) {
-                if(isset($campPrice['is_discount'])) {
-                    $campPrice['is_discount'] = 1;
-                } else {
-                    $campPrice['is_discount'] = 0;
-                }
+                $campPrice['is_discount'] = (int) ($campPrice['is_discount'] ?? false);
                 $remainCampPrice[$campPrice['id']]->update($campPrice);
             }
         }
@@ -221,17 +220,14 @@ class CampController extends Controller
 
         if(count($newCampPriceIncludes)) {
             foreach ($newCampPriceIncludes as $newCampPriceInclude) {
+                $newCampPriceInclude['is_discount'] = (int) ($newCampPriceInclude['is_discount'] ?? false);
                 CampPriceInclude::create($newCampPriceInclude);
             }
         }
 
         if(count($remainCampPriceIncludes)) {
             foreach ($remainCampPriceIncludes as $campPriceInclude) {
-                if(isset($campPriceInclude['is_discount'])) {
-                    $campPriceInclude['is_discount'] = 1;
-                } else {
-                    $campPriceInclude['is_discount'] = 0;
-                }
+                $campPriceInclude['is_discount'] = (int) ($campPriceInclude['is_discount'] ?? false);
                 $remainIncludes[$campPriceInclude['id']]->update($campPriceInclude);
             }
         }
@@ -421,11 +417,7 @@ class CampController extends Controller
         }
         $data = array_merge($request->except(array_keys(self::INTRO_FIELDS)), $introFiles);
 
-        if(isset($data['is_camp_promo'])) {
-            $data['is_camp_promo'] = 1;
-        } else {
-            $data['is_camp_promo'] = 0;
-        }
+        $data['is_camp_promo'] = (int) $request->boolean('is_camp_promo');
 
         $camp->update($data);
 
