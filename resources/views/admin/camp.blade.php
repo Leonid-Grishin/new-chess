@@ -72,10 +72,10 @@
 
                 <div class="d-flex justify-content-between mt-5">
                     <div class="form-group p-3">
-                        <div class="mb-2"><b>Изображение для превью видео в шапке, 1080х792 jpg</b></div>
+                        <div class="mb-2"><b>Обложка видео, 1080х792 JPG (.jpg), до 5 МБ</b></div>
                         <img class="mb-2" src="/{{ $camp->intro_video_poster }}" alt="Изображение" width="110" id="uploadedImage">
                         <div class="custom-file">
-                            <input type="file" class=" custom-file-input @error('intro_video_poster') is-invalid @enderror" id="inputImage" name="intro_video_poster">
+                            <input type="file" class=" custom-file-input @error('intro_video_poster') is-invalid @enderror" id="inputImage" name="intro_video_poster" accept=".jpg">
                             <label class="custom-file-label d-block" for="inputImage" data-browse="Выбрать">Выберите изображение</label>
                             @error('intro_video_poster')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -84,10 +84,10 @@
                     </div>
 
                     <div class="form-group p-3">
-                        <div class="mb-2"><b>Короткое видео в шапке, 1080х792 mp4</b></div>
+                        <div class="mb-2"><b>Короткое видео в шапке, 1080х792 MP4 (.mp4), до 512 МБ</b></div>
                         <video class="mt-2" src="/{{ $camp->intro_video_short }}" id="uploadedVideo" controls width="340"></video>
                         <div class="custom-file">
-                            <input type="file" class="custom-file-input @error('intro_video_short') is-invalid @enderror" id="inputVideo" name="intro_video_short">
+                            <input type="file" class="custom-file-input @error('intro_video_short') is-invalid @enderror" id="inputVideo" name="intro_video_short" accept=".mp4">
                             <label class="custom-file-label" for="inputVideo" data-browse="Выбрать">Выберите видео</label>
                             @error('intro_video_short')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -97,10 +97,10 @@
                     </div>
 
                     <div class="form-group p-3">
-                        <div class="mb-2"><b>Полное видео в шапке, mp4</b></div>
+                        <div class="mb-2"><b>Полное видео в шапке, MP4 (.mp4), до 512 МБ</b></div>
                         <video class="mt-2" src="/{{ $camp->intro_video_big }}" id="uploadedVideoBig" controls height="340"></video>
                         <div class="custom-file">
-                            <input type="file" class="custom-file-input @error('intro_video_big') is-invalid @enderror" id="inputVideoBig" name="intro_video_big">
+                            <input type="file" class="custom-file-input @error('intro_video_big') is-invalid @enderror" id="inputVideoBig" name="intro_video_big" accept=".mp4">
                             <label class="custom-file-label" for="inputVideoBig" data-browse="Выбрать">Выберите видео</label>
                             @error('intro_video_big')
                             <div class="invalid-feedback">{{ $message }}</div>

@@ -13,6 +13,7 @@ use App\Models\CampPriceInclude;
 use App\Models\CampScheduleActivity;
 use App\Models\CampScheduleEducation;
 use App\Models\CampScheduleMeal;
+use App\Services\CampIntroFileStorage;
 use App\Src\Functions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -21,7 +22,11 @@ use Illuminate\Validation\Rule;
 
 class CampController extends Controller
 {
+    private const INTRO_FIELDS = ['intro_video_poster' => 'jpg', 'intro_video_short' => 'mp4', 'intro_video_big' => 'mp4'];
 
+    public function __construct(private CampIntroFileStorage $introFiles)
+    {
+    }
     public function index()
     {
         //return view('admin.camp');
@@ -51,6 +56,8 @@ class CampController extends Controller
 
     public function update(Request $request)
     {
+        $camp = Camp::firstOrFail();
+        $this->validateIntroFiles($request);
         $this->validateLists($request, [
             'campPrices' => 'camp_prices',
             'campPriceIncludes' => 'camp_price_includes',
@@ -64,13 +71,39 @@ class CampController extends Controller
             'campFeatures.*.items.*.id' => ['nullable', 'integer', 'exists:camp_about_feature_items,id'],
         ]);
 
-        return DB::transaction(fn () => $this->updateCamp($request));
+        $files = [];
+        $oldFiles = [];
+        try {
+            foreach (self::INTRO_FIELDS as $field => $extension) {
+                if ($request->hasFile($field)) {
+                    $files[$field] = $this->introFiles->store($request->file($field), $extension);
+                }
+            }
+
+            $response = DB::transaction(function () use ($request, $camp, $files, &$oldFiles) {
+                $current = Camp::lockForUpdate()->findOrFail($camp->id);
+                foreach (array_keys($files) as $field) {
+                    $oldFiles[] = $current->{$field};
+                }
+
+                return $this->updateCamp($request, $current, $files);
+            });
+        } catch (\Throwable $exception) {
+            foreach ($files as $path) {
+                $this->introFiles->discard($path);
+            }
+            throw $exception;
+        }
+
+        foreach (array_unique($oldFiles) as $path) {
+            $this->introFiles->deleteIfUnused($path);
+        }
+
+        return $response;
     }
 
-    private function updateCamp(Request $request)
+    private function updateCamp(Request $request, Camp $camp, array $introFiles)
     {
-
-        $camp = Camp::firstOrFail();
 
 //Карточки с ценами
         $currentCampPriceCards = CampPrice::all();
@@ -372,7 +405,9 @@ class CampController extends Controller
 
         if(count($removedCampFeatures)) {
             foreach ($removedCampFeatures as $removedCampFeature) {
-                if(File::exists($removedCampFeature->features_image)) {
+                // A feature can share the active intro asset; its replacement owns that cleanup.
+                $usedByIntro = in_array($removedCampFeature->features_image, [$camp->intro_video_poster, $camp->intro_video_short, $camp->intro_video_big], true);
+                if(!$usedByIntro && File::exists($removedCampFeature->features_image)) {
                     $fileJpg = $removedCampFeature->features_image;
                     $fileName = basename($removedCampFeature->features_image, '.jpg');
                     $fileWebp = 'images/camp/'.$fileName.'.webp';
@@ -484,42 +519,7 @@ class CampController extends Controller
             }
         }
 
-        $data = $request->all();
-
-        //Видеоблок в шапке
-
-        if(isset($data['intro_video_poster'])){
-            if(isset($camp->intro_video_poster) and File::exists($camp->intro_video_poster)) {
-                File::delete($camp->intro_video_poster);
-            };
-            $image = $data['intro_video_poster']->store('images/camp');
-            $dir = pathinfo($image, PATHINFO_DIRNAME);
-            $name = pathinfo($image, PATHINFO_FILENAME);
-            $filePath = "{$dir}/{$name}.jpg";
-            $data['intro_video_poster'] = $filePath;
-        }
-
-        if(isset($data['intro_video_short'])){
-            if(isset($camp->intro_video_short) and File::exists($camp->intro_video_short)) {
-                File::delete($camp->intro_video_short);
-            };
-            $shortVideo = $data['intro_video_short']->store('images/camp');
-            $dir = pathinfo($shortVideo, PATHINFO_DIRNAME);
-            $name = pathinfo($shortVideo, PATHINFO_FILENAME);
-            $filePath = "{$dir}/{$name}.mp4";
-            $data['intro_video_short'] = $filePath;
-        }
-
-        if(isset($data['intro_video_big'])){
-            if(isset($camp->intro_video_big) and File::exists($camp->intro_video_big)) {
-                File::delete($camp->intro_video_big);
-            };
-            $shortVideo = $data['intro_video_big']->store('images/camp');
-            $dir = pathinfo($shortVideo, PATHINFO_DIRNAME);
-            $name = pathinfo($shortVideo, PATHINFO_FILENAME);
-            $filePath = "{$dir}/{$name}.mp4";
-            $data['intro_video_big'] = $filePath;
-        }
+        $data = array_merge($request->except(array_keys(self::INTRO_FIELDS)), $introFiles);
 
         if(isset($data['is_camp_promo'])) {
             $data['is_camp_promo'] = 1;
@@ -966,6 +966,29 @@ class CampController extends Controller
         return redirect()->route('admin.campGallerySlider');
     }
 
+
+    private function validateIntroFiles(Request $request): void
+    {
+        $rules = [];
+        $messages = [];
+        $labels = [
+            'intro_video_poster' => 'Обложка видеоблока',
+            'intro_video_short' => 'Короткое видео',
+            'intro_video_big' => 'Основное видео',
+        ];
+        foreach (self::INTRO_FIELDS as $field => $extension) {
+            $image = $extension === 'jpg';
+            $format = $image ? 'JPG (.jpg)' : 'MP4 (.mp4)';
+            $rules[$field] = ['bail', 'nullable', $image ? 'image' : 'file', 'mimes:'.$extension, 'extensions:'.$extension, 'max:'.($image ? 5120 : 512 * 1024)];
+            $messages[$field.'.image'] = $labels[$field].' должна быть изображением JPG.';
+            $messages[$field.'.file'] = 'Загрузите файл: '.$labels[$field].'.';
+            $messages[$field.'.mimes'] = $labels[$field].': допустим только формат '.$format.'.';
+            $messages[$field.'.extensions'] = $labels[$field].': требуется расширение .'.$extension.'.';
+            $messages[$field.'.max'] = $labels[$field].': максимальный размер '.($image ? '5' : '512').' МБ.';
+        }
+
+        $request->validate($rules, $messages);
+    }
 
     private function validateLists(Request $request, array $lists, array $extraRules = []): void
     {
