@@ -3,10 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\MainVideoStorage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class MainVideoController extends Controller
 {
+    public function __construct(private MainVideoStorage $storage)
+    {
+    }
+
     /**
      * Страница редактирования видео.
      */
@@ -81,35 +87,22 @@ class MainVideoController extends Controller
             'video_prev.extensions' => 'Превью-видео должно иметь расширение .mp4.',
         ]);
 
-        $directory = public_path('video');
-
-        if (!is_dir($directory)) {
-            mkdir($directory, 0755, true);
+        $uploads = [];
+        foreach (['poster', 'video', 'video_prev'] as $field) {
+            if ($request->hasFile($field)) {
+                $uploads[$field] = $request->file($field);
+            }
         }
 
-        $this->replaceFile(
-            request: $request,
-            requestName: 'poster',
-            directory: $directory,
-            fileName: 'poster',
-            extensions: ['jpg', 'jpeg', 'png', 'webp']
-        );
+        try {
+            $this->storage->replace($uploads);
+        } catch (\Throwable $exception) {
+            Log::error('Ошибка обновления главного видеоблока', ['exception' => $exception]);
 
-        $this->replaceFile(
-            request: $request,
-            requestName: 'video',
-            directory: $directory,
-            fileName: 'video',
-            extensions: ['mp4', 'webm', 'ogg']
-        );
-
-        $this->replaceFile(
-            request: $request,
-            requestName: 'video_prev',
-            directory: $directory,
-            fileName: 'video-prev',
-            extensions: ['mp4', 'webm', 'ogg']
-        );
+            return redirect()->route('admin.video')->withErrors([
+                'video_block' => 'Не удалось обновить видеоблок. Попробуйте ещё раз.',
+            ]);
+        }
 
         return redirect()
             ->route('admin.video')
@@ -137,40 +130,4 @@ class MainVideoController extends Controller
         return null;
     }
 
-    /**
-     * Удаление старого файла и сохранение нового.
-     */
-    private function replaceFile(
-        Request $request,
-        string $requestName,
-        string $directory,
-        string $fileName,
-        array $extensions
-    ): void {
-        if (!$request->hasFile($requestName)) {
-            return;
-        }
-
-        foreach ($extensions as $extension) {
-            $oldFile = $directory . '/'
-                . $fileName
-                . '.'
-                . $extension;
-
-            if (file_exists($oldFile)) {
-                unlink($oldFile);
-            }
-        }
-
-        $file = $request->file($requestName);
-
-        $extension = strtolower(
-            $file->getClientOriginalExtension()
-        );
-
-        $file->move(
-            $directory,
-            $fileName . '.' . $extension
-        );
-    }
 }
