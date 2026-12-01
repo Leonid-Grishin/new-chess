@@ -64,7 +64,10 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="{{ route('logout') }}">Выйти</a>
+                <form method="POST" action="{{ route('logout') }}" class="m-0">
+                    @csrf
+                    <button class="nav-link border-0 bg-transparent" type="submit">Выйти</button>
+                </form>
             </li>
         </ul>
     </nav>

@@ -33,7 +33,7 @@ Route::group(['middleware' => 'guest'], function () {
     Route::post('/login', [UserController::class, 'loginAuth'])->name('login.auth');
 });
 
-Route::get('/logout', [UserController::class, 'logout'])->name('logout')->middleware('auth');
+Route::post('/logout', [UserController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::prefix('api')->group(function () {
     Route::post('/request', [\App\Http\Controllers\Api\RequestControllerApi::class, 'store'])->name('api.request');

@@ -124,9 +124,12 @@ class UserController extends Controller
             ->with('error', "Слишком много попыток входа. Повторите через {$seconds} сек.");
     }
 
-    public function logout()
+    public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect()->route('index');
     }
 }
