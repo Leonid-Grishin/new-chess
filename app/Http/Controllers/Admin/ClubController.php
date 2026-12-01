@@ -82,16 +82,19 @@ class ClubController extends Controller
                 'max:5120',
             ],
             'alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
             ],
             'sort' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:2147483647',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes());
 
         $this->saveWithImages($request, $this->sliderImages, ['image'], function (array $names) use ($validated) {
             ClubSliderImage::create([
@@ -117,20 +120,24 @@ class ClubController extends Controller
 
         $validated = $request->validate([
             'alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
             ],
             'sort' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:2147483647',
             ],
             'is_active' => [
+                'bail',
                 'nullable',
                 'boolean',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes());
 
         $slide->update([
             'alt' => $validated['alt'] ?? null,
@@ -166,29 +173,36 @@ class ClubController extends Controller
         AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
-                'nullable',
+                'bail',
+                'required',
                 'string',
                 'max:255',
             ],
             'name' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
             ],
             'address' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:1000',
             ],
             'address_link' => [
+                'bail',
                 'nullable',
+                'string',
                 'url',
-                'max:1000',
+                'max:255',
             ],
             'sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
             'image_1' => [
                 'bail',
@@ -199,6 +213,7 @@ class ClubController extends Controller
                 'max:5120',
             ],
             'image_1_alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
@@ -212,42 +227,51 @@ class ClubController extends Controller
                 'max:5120',
             ],
             'image_2_alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
             ],
             'features' => [
+                'bail',
                 'nullable',
                 'array',
             ],
             'features.*.id' => [
+                'bail',
                 'required',
                 'integer',
             ],
             'features.*.title' => [
+                'bail',
                 'required',
                 'string',
                 'max:255',
             ],
             'features.*.description' => [
+                'bail',
                 'required',
                 'string',
+                $this->textColumnRule(),
             ],
             'features.*.sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
             'features.*.is_active' => [
+                'bail',
                 'nullable',
                 'boolean',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes('Заголовок адреса'));
 
         $this->saveWithImages($request, $this->locationImages, ['image_1', 'image_2'], function (array $names, array &$old) use ($validated, $address) {
             $address = Address::lockForUpdate()->findOrFail($address->id);
             $address->fill([
-                'title' => $validated['title'] ?? null,
+                'title' => $validated['title'],
                 'name' => $validated['name'] ?? null,
                 'address' => $validated['address'] ?? null,
                 'address_link' => $validated['address_link'] ?? null,
@@ -290,11 +314,13 @@ class ClubController extends Controller
         AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
-                'nullable',
+                'bail',
+                'required',
                 'string',
                 'max:255',
             ],
             'image_alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
@@ -308,33 +334,39 @@ class ClubController extends Controller
                 'max:5120',
             ],
             'items' => [
+                'bail',
                 'nullable',
                 'array',
             ],
             'items.*.id' => [
+                'bail',
                 'required',
                 'integer',
             ],
             'items.*.text' => [
+                'bail',
                 'required',
                 'string',
                 'max:1000',
             ],
             'items.*.sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
             'items.*.is_active' => [
+                'bail',
                 'nullable',
                 'boolean',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes('Заголовок онлайн-блока'));
 
         $this->saveWithImages($request, $this->onlineImages, ['image'], function (array $names, array &$old) use ($validated) {
             $onlineBlock = ClubOnlineBlock::lockForUpdate()->first() ?? new ClubOnlineBlock();
             $onlineBlock->fill([
-                'title' => $validated['title'] ?? null,
+                'title' => $validated['title'],
                 'image_alt' => $validated['image_alt'] ?? null,
             ]);
 
@@ -371,13 +403,16 @@ class ClubController extends Controller
         AdminFormState::remember($request);
         $validated = $request->validate([
             'title' => [
+                'bail',
                 'required',
                 'string',
                 'max:255',
             ],
             'description' => [
+                'bail',
                 'nullable',
                 'string',
+                $this->textColumnRule(),
             ],
             'image_1' => [
                 'bail',
@@ -388,6 +423,7 @@ class ClubController extends Controller
                 'max:5120',
             ],
             'image_1_alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
@@ -401,33 +437,41 @@ class ClubController extends Controller
                 'max:5120',
             ],
             'image_2_alt' => [
+                'bail',
                 'nullable',
                 'string',
                 'max:255',
             ],
             'items' => [
+                'bail',
                 'nullable',
                 'array',
             ],
             'items.*.id' => [
+                'bail',
                 'required',
                 'integer',
             ],
             'items.*.title' => [
+                'bail',
                 'required',
                 'string',
                 'max:255',
             ],
             'items.*.description' => [
+                'bail',
                 'required',
                 'string',
+                $this->textColumnRule(),
             ],
             'items.*.sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes('Заголовок лагеря'));
 
         $this->saveWithImages($request, $this->campImages, ['image_1', 'image_2'], function (array $names, array &$old) use ($validated) {
             $campBlock = ClubCampBlock::lockForUpdate()->first() ?? new ClubCampBlock();
@@ -497,9 +541,48 @@ class ClubController extends Controller
         }
     }
 
-    private function imageMessages(): array
+    private function textColumnRule(): \Closure
     {
-        $messages = [];
+        return static function (string $attribute, mixed $value, \Closure $fail): void {
+            if (is_string($value) && strlen($value) > 65535) {
+                $fail('Поле «:attribute» слишком длинное. Сократите текст.');
+            }
+        };
+    }
+
+    private function validationAttributes(string $title = 'Заголовок'): array
+    {
+        return [
+            'title' => $title, 'name' => 'Название', 'address' => 'Адрес', 'address_link' => 'Ссылка на карту',
+            'alt' => 'Описание фотографии', 'image_alt' => 'Описание фотографии',
+            'image_1_alt' => 'Описание первой фотографии', 'image_2_alt' => 'Описание второй фотографии',
+            'sort' => 'Сортировка слайда', 'sort_order' => 'Порядок сортировки', 'is_active' => 'Активность',
+            'description' => 'Описание блока', 'features' => 'Особенности адреса', 'items' => 'Пункты блока',
+            'features.*.id' => 'Номер особенности', 'features.*.title' => 'Название особенности',
+            'features.*.description' => 'Описание особенности', 'features.*.sort_order' => 'Порядок особенности',
+            'features.*.is_active' => 'Активность особенности', 'items.*.id' => 'Номер пункта',
+            'items.*.title' => 'Название пункта', 'items.*.description' => 'Описание пункта',
+            'items.*.text' => 'Текст пункта', 'items.*.sort_order' => 'Порядок пункта', 'items.*.is_active' => 'Активность пункта',
+        ];
+    }
+
+    private function validationMessages(): array
+    {
+        $messages = [
+            'required' => 'Заполните поле «:attribute».',
+            'string' => 'Поле «:attribute» должно быть текстом.',
+            'url' => 'Укажите корректную ссылку в поле «:attribute».',
+            'integer' => 'Поле «:attribute» должно быть целым числом.',
+            'boolean' => 'Недопустимое значение поля «:attribute».',
+            'array' => 'Не удалось распознать поле «:attribute». Обновите страницу.',
+            'min' => ['numeric' => 'Поле «:attribute» не может быть меньше :min.'],
+            'max' => [
+                'numeric' => 'Поле «:attribute» не может быть больше :max.',
+                'string' => 'Поле «:attribute» должно содержать не более :max символов.',
+                'array' => 'Поле «:attribute» должно содержать не более :max элементов.',
+                'file' => 'Файл в поле «:attribute» слишком большой.',
+            ],
+        ];
         foreach (['image', 'image_1', 'image_2'] as $field) {
             $messages[$field.'.required'] = 'Добавьте изображение JPG (.jpg).';
             $messages[$field.'.image'] = 'Загрузите изображение JPG (.jpg).';

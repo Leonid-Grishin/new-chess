@@ -81,9 +81,11 @@ class CampContentValidator
             'string' => 'Поле «:attribute» должно быть текстом.',
             'integer' => 'Поле «:attribute» должно быть целым числом.',
             'boolean' => 'Недопустимое значение поля «:attribute».',
-            'min.numeric' => 'Поле «:attribute» не может быть меньше :min.',
-            'max.numeric' => 'Поле «:attribute» не может быть больше :max.',
-            'max.string' => 'Поле «:attribute» должно содержать не более :max символов.',
+            'min' => ['numeric' => 'Поле «:attribute» не может быть меньше :min.'],
+            'max' => [
+                'numeric' => 'Поле «:attribute» не может быть больше :max.',
+                'string' => 'Поле «:attribute» должно содержать не более :max символов.',
+            ],
             'distinct' => 'Один элемент списка указан несколько раз. Обновите страницу.',
         ], $attributes);
     }

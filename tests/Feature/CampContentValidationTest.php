@@ -251,6 +251,18 @@ class CampContentValidationTest extends TestCase
         $this->get(route('admin.camp.edit'))->assertOk()->assertSee('Заполните поле «Время активности».');
     }
 
+    public function test_length_and_numeric_limit_messages_are_readable(): void
+    {
+        foreach ([
+            [['h1' => str_repeat('я', 256)], 'h1', 'Поле «Заголовок лагеря» должно содержать не более 255 символов.'],
+            [['campPrices' => [7 => ['id' => $this->records['campPrices']->id, 'order' => -1]]], 'campPrices.7.order', 'Поле «Порядок сортировки» не может быть меньше 0.'],
+            [['campPrices' => [7 => ['id' => $this->records['campPrices']->id, 'order' => 2147483648]]], 'campPrices.7.order', 'Поле «Порядок сортировки» не может быть больше 2147483647.'],
+        ] as [$payload, $field, $message]) {
+            $response = $this->postJson(route('admin.camp.update'), $payload)->assertUnprocessable();
+            $this->assertSame($message, $response->json('errors')[$field][0]);
+        }
+    }
+
     private function definitions(): array
     {
         return [

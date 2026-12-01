@@ -286,6 +286,7 @@
                                            class="form-control"
                                            id="title_{{ $address->id }}"
                                            name="title"
+                                           required maxlength="255"
                                            value="{{ $form->old('title', $address->title) }}">
                                 </div>
 
@@ -322,6 +323,7 @@
                                            class="form-control"
                                            id="address_link_{{ $address->id }}"
                                            name="address_link"
+                                           maxlength="255"
                                            value="{{ $form->old('address_link', $address->address_link) }}"
                                            placeholder="https://yandex.ru/maps/...">
                                 </div>
@@ -557,6 +559,7 @@
                                    class="form-control"
                                    id="online_block_title"
                                    name="title"
+                                   maxlength="255"
                                    value="{{ $form->old('title', $onlineBlock?->title) }}"
                                    placeholder="Доступно онлайн обучение"
                                    required>
