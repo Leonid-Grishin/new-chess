@@ -28,11 +28,11 @@
             </div>
 
             <div class="form-group">
-                <div class="mb-2"><b>Для первого блока нужен размер изображения 740px на 480px jpg, для остальных изображений размер 739px на 350px jpg</b></div>
+                <div class="mb-2"><b>JPG (.jpg), до 5 МБ. Для первого блока — 740×480 px, для остальных — 739×350 px. Для нового блока изображение обязательно.</b></div>
                 <div class="custom-file">
                     <label class="custom-file-label" data-browse="Выбрать">
                         <span>Выберите изображение</span>
-                        <input type="file" class="custom-file-input camp-features__image__input" name="">
+                        <input type="file" class="custom-file-input camp-features__image__input" name="" accept=".jpg" required>
                     </label>
                 </div>
                 <img class="mt-3 camp-features__image" src="{{ asset('images/admin/news-no-image.jpg') }}" alt="Загруженное изображение" width="240">

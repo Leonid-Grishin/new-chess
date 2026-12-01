@@ -13,11 +13,10 @@ use App\Models\CampPriceInclude;
 use App\Models\CampScheduleActivity;
 use App\Models\CampScheduleEducation;
 use App\Models\CampScheduleMeal;
+use App\Services\CampFeatureImageStorage;
 use App\Services\CampIntroFileStorage;
 use App\Services\CampSliderUpdater;
-use App\Src\Functions;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -25,7 +24,7 @@ class CampController extends Controller
 {
     private const INTRO_FIELDS = ['intro_video_poster' => 'jpg', 'intro_video_short' => 'mp4', 'intro_video_big' => 'mp4'];
 
-    public function __construct(private CampIntroFileStorage $introFiles)
+    public function __construct(private CampIntroFileStorage $introFiles, private CampFeatureImageStorage $featureImages)
     {
     }
     public function index()
@@ -71,9 +70,13 @@ class CampController extends Controller
             'campFeatures.*.items.*' => ['array'],
             'campFeatures.*.items.*.id' => ['nullable', 'integer', 'exists:camp_about_feature_items,id'],
         ]);
+        $this->validateFeatureImages($request);
 
         $files = [];
         $oldFiles = [];
+        $createdImages = [];
+        $oldImages = [];
+        $features = $request->all()['campFeatures'] ?? [];
         try {
             foreach (self::INTRO_FIELDS as $field => $extension) {
                 if ($request->hasFile($field)) {
@@ -81,17 +84,29 @@ class CampController extends Controller
                 }
             }
 
-            $response = DB::transaction(function () use ($request, $camp, $files, &$oldFiles) {
+            foreach ($features as $index => $feature) {
+                unset($features[$index]['features_image']);
+                if (($feature['features_image'] ?? null) instanceof \Illuminate\Http\UploadedFile) {
+                    $path = $this->featureImages->store($feature['features_image']);
+                    $createdImages[] = $path;
+                    $features[$index]['features_image'] = $path;
+                }
+            }
+
+            $response = DB::transaction(function () use ($request, $camp, $files, $features, &$oldFiles, &$oldImages) {
                 $current = Camp::lockForUpdate()->findOrFail($camp->id);
                 foreach (array_keys($files) as $field) {
                     $oldFiles[] = $current->{$field};
                 }
 
-                return $this->updateCamp($request, $current, $files);
+                return $this->updateCamp($request, $current, $files, $features, $oldImages);
             });
         } catch (\Throwable $exception) {
             foreach ($files as $path) {
                 $this->introFiles->discard($path);
+            }
+            foreach ($createdImages as $path) {
+                $this->featureImages->discard($path);
             }
             throw $exception;
         }
@@ -99,11 +114,14 @@ class CampController extends Controller
         foreach (array_unique($oldFiles) as $path) {
             $this->introFiles->deleteIfUnused($path);
         }
+        foreach (array_unique($oldImages) as $path) {
+            $this->featureImages->deleteIfUnused($path);
+        }
 
         return $response;
     }
 
-    private function updateCamp(Request $request, Camp $camp, array $introFiles)
+    private function updateCamp(Request $request, Camp $camp, array $introFiles, array $features, array &$oldImages)
     {
 
 //Карточки с ценами
@@ -372,88 +390,34 @@ class CampController extends Controller
         }
 
         //Блоки о Лагере
-        $currentCampFeatures = CampAboutFeature::all();
+        $currentCampFeatures = CampAboutFeature::lockForUpdate()->get();
 
-        $newCampFeatures = array_filter($request->campFeatures ?? [], function($campFeature){
-            return !isset($campFeature['id']);
-        });
+        $newCampFeatures = array_filter($features, fn ($feature) => !isset($feature['id']));
+        $idsCampFeatures = array_filter(array_column($features, 'id'));
+        $removedCampFeatures = $currentCampFeatures->filter(fn ($feature) => !in_array($feature->id, $idsCampFeatures));
+        $remainFeature = $currentCampFeatures->keyBy('id');
+        $remainCampFeatures = array_filter($features, fn ($feature) => isset($feature['id']));
 
-        $idsCampFeatures = array_map(function ($campFeature){
-            return $campFeature['id'];
-        }, array_filter($request->campFeatures ?? [], function($campFeature){
-            return isset($campFeature['id']);
-        }));
-
-        $removedCampFeatures = $currentCampFeatures->filter(function($campFeature) use($idsCampFeatures) {
-            return !in_array($campFeature->id, $idsCampFeatures);
-        });
-
-        $remainFeature = $currentCampFeatures->filter(function($campFeature) use($idsCampFeatures) {
-            return in_array($campFeature->id, $idsCampFeatures);
-        });
-
-        $remainIdsFeatures = $remainFeature->map(function ($campFeature) {
-            return $campFeature->id;
-        } )->toArray();
-
-        $remainCampFeatures = array_filter($request->campFeatures ?? [], function ($campFeature) use($remainIdsFeatures) {
-            return isset($campFeature['id']) && in_array($campFeature['id'], $remainIdsFeatures);
-        });
-
-        $remainFeature = $remainFeature->mapWithKeys(function ($campFeature, $key) {
-            return [$campFeature->id => $campFeature];
-        });
-
-        if(count($removedCampFeatures)) {
-            foreach ($removedCampFeatures as $removedCampFeature) {
-                // A feature can share the active intro asset; its replacement owns that cleanup.
-                $usedByIntro = in_array($removedCampFeature->features_image, [$camp->intro_video_poster, $camp->intro_video_short, $camp->intro_video_big], true);
-                if(!$usedByIntro && File::exists($removedCampFeature->features_image)) {
-                    $fileJpg = $removedCampFeature->features_image;
-                    $fileName = basename($removedCampFeature->features_image, '.jpg');
-                    $fileWebp = 'images/camp/'.$fileName.'.webp';
-                    File::delete($fileJpg);
-                    if(File::exists($fileWebp)) {
-                        File::delete($fileWebp);
-                    }
-                }
-                CampAboutFeature::destroy($removedCampFeature->id);
-            }
+        foreach ($removedCampFeatures as $removedCampFeature) {
+            $oldImages[] = $removedCampFeature->features_image;
+            $removedCampFeature->delete();
         }
 
-        if(count($newCampFeatures)) {
-            foreach ($newCampFeatures as $newCampFeature) {
-                if(array_key_exists('features_image', $newCampFeature)){
-                    $image = $newCampFeature['features_image']->store('images/camp');
-                    $dir = pathinfo($image, PATHINFO_DIRNAME);
-                    $name = pathinfo($image, PATHINFO_FILENAME);
-                    $filePath = "{$dir}/{$name}.jpg";
-                    Functions::createWebp($filePath);
-                    $newCampFeature['features_image'] = $filePath;
-                    $feature = CampAboutFeature::create($newCampFeature);
-                } else {
-                    $feature = CampAboutFeature::create($newCampFeature);
-                }
-                $feature->items()->createMany($newCampFeature['items'] ?? []);
-            }
+        foreach ($newCampFeatures as $newCampFeature) {
+            $feature = CampAboutFeature::create($newCampFeature);
+            $feature->items()->createMany($newCampFeature['items'] ?? []);
         }
 
-        if(count($remainCampFeatures)) {
+        if (count($remainCampFeatures)) {
             foreach ($remainCampFeatures as $remainCampFeature) {
-            if(array_key_exists('features_image', $remainCampFeature)){
-
-                $image = $remainCampFeature['features_image']->store('images/camp');
-                $dir = pathinfo($image, PATHINFO_DIRNAME);
-                $name = pathinfo($image, PATHINFO_FILENAME);
-                $filePath = "{$dir}/{$name}.jpg";
-                Functions::createWebp($filePath);
-                $remainCampFeature['features_image'] = $filePath;
-                $remainFeature[$remainCampFeature['id']]->update($remainCampFeature);
-
-            } else {
-                $remainFeature[$remainCampFeature['id']]->update($remainCampFeature);
-            }
-
+                $feature = $remainFeature->get($remainCampFeature['id']);
+                if ($feature === null) {
+                    throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(CampAboutFeature::class, [$remainCampFeature['id']]);
+                }
+                if (isset($remainCampFeature['features_image'])) {
+                    $oldImages[] = $feature->features_image;
+                }
+                $feature->update($remainCampFeature);
                 $currentFeatureItems = CampAboutFeatureItem::where('camp_about_feature_id', $remainCampFeature['id'])->get();
 
                 if(isset($remainCampFeature['items'])) {
@@ -613,6 +577,21 @@ class CampController extends Controller
             $messages[$list.'.*.order.min'] = 'Порядок не может быть отрицательным.';
         }
         $request->validate($rules, $messages);
+    }
+
+    private function validateFeatureImages(Request $request): void
+    {
+        $request->validate([
+            'campFeatures.*.id' => ['nullable', 'distinct'],
+            'campFeatures.*.features_image' => ['bail', 'required_without:campFeatures.*.id', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+        ], [
+            'campFeatures.*.id.distinct' => 'Один блок указан несколько раз. Обновите страницу.',
+            'campFeatures.*.features_image.required_without' => 'Добавьте изображение для нового блока.',
+            'campFeatures.*.features_image.image' => 'Загрузите изображение JPG (.jpg).',
+            'campFeatures.*.features_image.mimes' => 'Допустим только формат JPG (.jpg).',
+            'campFeatures.*.features_image.extensions' => 'Требуется расширение .jpg.',
+            'campFeatures.*.features_image.max' => 'Максимальный размер изображения — 5 МБ.',
+        ]);
     }
 
     private function validateIntroFiles(Request $request): void
