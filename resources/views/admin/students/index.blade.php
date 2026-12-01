@@ -8,6 +8,7 @@
 @endsection
 
 @section('content')
+    @include('admin.students.rating-update-status')
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">

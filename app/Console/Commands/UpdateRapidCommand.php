@@ -2,74 +2,36 @@
 
 namespace App\Console\Commands;
 
-ini_set('memory_limit', '512M');
-
-use App\Models\Student;
+use App\Exceptions\RatingUpdateException;
+use App\Services\RatingUpdater;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 class UpdateRapidCommand extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'app:update-rapid-command';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Command description';
+    protected $description = 'Обновление быстрого рейтинга учеников из ФШР';
 
-    /**
-     * Execute the console command.
-     */
-    public function handle()
+    public function handle(RatingUpdater $updater): int
     {
-        $students = Student::withTrashed()->get();
-
-        if (($fileRapid = fopen("https://ratings.ruchess.ru/api/smaster_rapid.csv", "r")) !== false) {
-            $r = 0;
-            $ratingArray = [];
-            while (($row = fgetcsv($fileRapid, 0, ';')) !== false ) {
-                $r++;
-                array_push($ratingArray , ['fshrId' => $row[0], 'rating' => $row[4],]);
-            };
-            fclose($fileRapid);
-
-            foreach ($students as $student) {
-                if($student->fshr_id) {
-
-                    for($i=0;$i<count($ratingArray);$i++) {
-                        if($ratingArray[$i]['fshrId'] == $student->fshr_id && (int)$ratingArray[$i]['rating'] > 0) {
-                            $newRatingRapid = $ratingArray[$i]['rating'];
-
-                            $ratingRapidChange = $newRatingRapid - $student->rating_rapid;
-                            $student->rating_rapid_change = $ratingRapidChange;
-
-                            if ($newRatingRapid > $student->rating_rapid) {
-                                $student->rating_rapid_change_class = 'up';
-                            } elseif ($newRatingRapid < $student->rating_rapid) {
-                                $student->rating_rapid_change_class = 'down';
-                            } else {
-                                $student->rating_rapid_change_class = null;
-                            };
-
-                            $student->rating_rapid = (int)$newRatingRapid;
-                            $student->save();
-                        }
-                    }
-                } else {
-                    $student->rating_rapid = 1000;
-                    $student->rating_rapid_change_class = null;
-                    $student->save();
-                }
-            }
+        try {
+            $run = $updater->run(['rapid'], 'scheduled');
+        } catch (RatingUpdateException $exception) {
+            $this->error($exception->getMessage());
+            return self::FAILURE;
+        } catch (\Throwable $exception) {
+            Log::error('Не удалось начать автоматическое обновление рапида', ['exception' => $exception]);
+            $this->error('Не удалось начать обновление рейтинга. Подробности записаны в журнале.');
+            return self::FAILURE;
         }
 
-        Cache::forget('ratingRapid');
+        match ($run->status) {
+            'failed' => $this->error($run->summary()),
+            'partial', 'warning' => $this->warn($run->summary()),
+            default => $this->info($run->summary()),
+        };
+
+        return in_array($run->status, ['failed', 'warning'], true) ? self::FAILURE : self::SUCCESS;
     }
 }
