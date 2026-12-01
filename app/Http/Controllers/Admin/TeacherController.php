@@ -3,19 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\News;
 use App\Models\Teacher;
 use App\Models\TeacherAchievement;
-use App\Models\TourAdvantage;
-use App\Src\Functions;
+use App\Services\TeacherImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 
 class TeacherController extends Controller
 {
+    public function __construct(private TeacherImageStorage $images)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -42,7 +43,8 @@ class TeacherController extends Controller
             'name' => ['required'],
             'rank' => ['required'],
             'order' => ['required'],
-            'image' => ['required', 'mimes:jpg'],
+            'image' => ['bail', 'required', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+            'camp_image' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
         ];
 
         $messages = [
@@ -53,8 +55,8 @@ class TeacherController extends Controller
             'image.mimes' => 'Изображение должно быть в формате jpg',
         ];
 
-        $request->validate($rules, $messages);
-        $data = $request->all();
+        $request->validate($rules, array_merge($messages, $this->imageMessages()));
+        $data = $request->except(['image', 'camp_image']);
 
         if(isset($data['is_camp_teacher'])){
             $data['is_camp_teacher'] = 1;
@@ -62,24 +64,9 @@ class TeacherController extends Controller
             $data['is_camp_teacher'] = 0;
         }
 
-        try {
-            DB::beginTransaction();
-
-            if($request->hasFile('image')) {
-                $data['image'] = $request->file('image')->store('images/teachers');
-            }
-
-            if($request->hasFile('camp_image')) {
-                $data['camp_image'] = $request->file('camp_image')->store('images/teachers');
-            }
-
+        return $this->saveWithImages($request, function (array $images) use ($data) {
+            $data = array_merge($data, $images);
             $teacher = Teacher::create($data);
-            Functions::createWebp($teacher->image);
-
-            if (isset($teacher->camp_image)) {
-                Functions::createWebp($teacher->camp_image);
-            }
-
 
             if(isset($data['achievement']) and count($data['achievement']) > 0) {
                 $achievements = [];
@@ -93,15 +80,8 @@ class TeacherController extends Controller
                 $teacher->achievements()->saveMany($achievements);
             }
 
-            DB::commit();
-        } catch (\Exception $exception) {
-            DB::rollBack();
-            throw $exception;
-        }
-
-
-
-        return redirect()->route('admin.teachers')->with('success', 'Преподаватель добавлен');
+            return redirect()->route('admin.teachers')->with('success', 'Преподаватель добавлен');
+        });
     }
 
     /**
@@ -123,6 +103,8 @@ class TeacherController extends Controller
             'name' => ['required'],
             'rank' => ['required'],
             'order' => ['required'],
+            'image' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+            'camp_image' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
             'achievement' => ['nullable', 'array'],
             'achievement.*' => ['array'],
             'achievement.*.id' => ['bail', 'nullable', 'integer', Rule::exists('teacher_achievements', 'id')->where('teacher_id', $id)],
@@ -136,22 +118,24 @@ class TeacherController extends Controller
 
 
 
-        $request->validate($rules, array_merge($messages, [
+        $request->validate($rules, array_merge($messages, $this->imageMessages(), [
             'achievement.array' => 'Не удалось распознать список достижений. Обновите страницу.',
             'achievement.*.array' => 'Не удалось распознать строку достижения. Обновите страницу.',
             'achievement.*.id.integer' => 'Не удалось распознать достижение. Обновите страницу.',
             'achievement.*.id.exists' => 'Достижение не найдено у этого преподавателя. Обновите страницу.',
         ]));
 
-        return DB::transaction(fn () => $this->updateTeacher($request, $teacher));
+        return $this->saveWithImages(
+            $request,
+            fn (array $images) => $this->updateTeacher($request, $teacher, $images),
+            [$teacher->image, $teacher->camp_image],
+        );
     }
 
-    private function updateTeacher(Request $request, Teacher $teacher)
+    private function updateTeacher(Request $request, Teacher $teacher, array $images)
     {
         $id = $teacher->getKey();
-        $data = $request->all();
-
-        //dd($data);
+        $data = array_merge($request->except(['image', 'camp_image']), $images);
 
         if(isset($data['is_camp_teacher'])){
             $data['is_camp_teacher'] = 1;
@@ -159,46 +143,7 @@ class TeacherController extends Controller
             $data['is_camp_teacher'] = 0;
         }
 
-        if($request->hasFile('image')) {
-
-            if (File::exists($teacher->image) && $teacher->image !== 'images/news/default-news.jpg') {
-                File::delete($teacher->image);
-
-                $dir = pathinfo($teacher->image, PATHINFO_DIRNAME);
-                $name = pathinfo($teacher->image, PATHINFO_FILENAME);
-                $dest = "{$dir}/{$name}.webp";
-
-                if (File::exists($dest) && $dest !== 'images/news/default-news.webp') {
-                    File::delete($dest);
-                }
-            }
-
-            //dd($request->file('image'));
-            $data['image'] = $request->file('image')->store('images/news');
-        }
-
-        if($request->hasFile('camp_image')) {
-            if (File::exists($teacher->camp_image) && $teacher->camp_image !== 'images/news/default-news.jpg') {
-                File::delete($teacher->camp_image);
-
-                $dir = pathinfo($teacher->camp_image, PATHINFO_DIRNAME);
-                $name = pathinfo($teacher->camp_image, PATHINFO_FILENAME);
-                $dest = "{$dir}/{$name}.webp";
-
-                if (File::exists($dest) && $dest !== 'images/news/default-news.webp') {
-                    File::delete($dest);
-                }
-            }
-            $data['camp_image'] = $request->file('camp_image')->store('images/news');
-        }
-
         $teacher->update($data);
-
-        Functions::createWebp($teacher->image);
-
-        if(isset($teacher->camp_image)) {
-            Functions::createWebp($teacher->camp_image);
-        }
 
         $currentTeacherAchievements = TeacherAchievement::where('teacher_id', $id)->get();
 
@@ -269,31 +214,51 @@ class TeacherController extends Controller
     public function destroy(string $id)
     {
         $teacher = Teacher::findOrFail($id);
-        if (File::exists($teacher->image) && $teacher->image !== 'images/news/default-news.jpg') {
-            File::delete($teacher->image);
-
-            $dir = pathinfo($teacher->image, PATHINFO_DIRNAME);
-            $name = pathinfo($teacher->image, PATHINFO_FILENAME);
-            $dest = "{$dir}/{$name}.webp";
-
-            if (File::exists($dest) && $dest !== 'images/news/default-news.webp') {
-                File::delete($dest);
-            }
-        }
-
-        if (File::exists($teacher->camp_image) && $teacher->camp_image !== 'images/news/default-news.jpg') {
-            File::delete($teacher->camp_image);
-
-            $dir = pathinfo($teacher->camp_image, PATHINFO_DIRNAME);
-            $name = pathinfo($teacher->camp_image, PATHINFO_FILENAME);
-            $dest = "{$dir}/{$name}.webp";
-
-            if (File::exists($dest) && $dest !== 'images/news/default-news.webp') {
-                File::delete($dest);
-            }
-        }
-
+        $oldImages = [$teacher->image, $teacher->camp_image];
         $teacher->delete();
+        foreach (array_unique($oldImages) as $path) {
+            $this->images->deleteIfUnused($path);
+        }
+
         return redirect()->route('admin.teachers')->with('success', 'Преподаватель удалена');
+    }
+
+    private function saveWithImages(Request $request, callable $save, array $oldImages = []): RedirectResponse
+    {
+        $images = [];
+
+        try {
+            foreach (['image', 'camp_image'] as $field) {
+                if ($request->hasFile($field)) {
+                    $images[$field] = $this->images->store($request->file($field));
+                }
+            }
+
+            $response = DB::transaction(fn () => $save($images));
+        } catch (\Throwable $exception) {
+            foreach ($images as $path) {
+                $this->images->discard($path);
+            }
+            throw $exception;
+        }
+
+        foreach (array_unique($oldImages) as $path) {
+            $this->images->deleteIfUnused($path);
+        }
+
+        return $response;
+    }
+
+    private function imageMessages(): array
+    {
+        $messages = [];
+        foreach (['image' => 'Фотография преподавателя', 'camp_image' => 'Фотография для лагеря'] as $field => $label) {
+            $messages[$field.'.image'] = $label.' должна быть изображением JPG.';
+            $messages[$field.'.mimes'] = $label.' должна быть в формате JPG (.jpg).';
+            $messages[$field.'.extensions'] = $label.' должна иметь расширение .jpg.';
+            $messages[$field.'.max'] = $label.' не должна превышать 5 МБ.';
+        }
+
+        return $messages;
     }
 }

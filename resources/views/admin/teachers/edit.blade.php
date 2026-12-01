@@ -46,15 +46,14 @@
                 </div>
                 <div class="form-group">
                     <img id="uploadedImage" class="mt-4 mb-3 mr-3" src="{{ asset($teacher->image) }}" alt="{{ $teacher->name }}" width="240">
-                    <div class="mb-2"><b>Изображение, 740х495 jpg</b></div>
+                    <div class="mb-2"><b>Изображение, 740х495 JPG (.jpg), до 5 МБ</b></div>
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('image') is-invalid @enderror" id="inputImage" name="image">
+                        <input type="file" class="custom-file-input @error('image') is-invalid @enderror" id="inputImage" name="image" accept=".jpg">
                         <label class="custom-file-label" for="inputImage" data-browse="Выбрать">Выберите изображение</label>
                         @error('image')
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <img class="mt-3" id="uploadedImage" src="{{ asset('images/admin/news-no-image.jpg') }}" alt="Загруженное изображение" width="240">
                 </div>
 
 
@@ -66,16 +65,15 @@
                 </label>
 
                 <div class="form-group">
-                    <img id="uploadedCampImage" class="mt-4 mb-3 mr-3" src="{{ asset($teacher->camp_image) }}" alt="{{ $teacher->name }}" width="240">
-                    <div class="mb-2"><b>Изображение для страницы Лагерь, 740х400 jpg</b></div>
+                    <img id="uploadedCampImage" class="mt-4 mb-3 mr-3" src="{{ asset($teacher->camp_image ?: 'images/admin/news-no-image.jpg') }}" alt="{{ $teacher->name }}" width="240">
+                    <div class="mb-2"><b>Изображение для страницы Лагерь, 740х400 JPG (.jpg), до 5 МБ</b></div>
                     <div class="custom-file">
-                        <input type="file" class="custom-file-input @error('camp_image') is-invalid @enderror" id="inputCampImage" name="camp_image">
+                        <input type="file" class="custom-file-input @error('camp_image') is-invalid @enderror" id="inputCampImage" name="camp_image" accept=".jpg">
                         <label class="custom-file-label" for="inputCampImage" data-browse="Выбрать">Выберите изображение для Лагеря</label>
                         @error('camp_image')
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <img class="mt-3" id="uploadedCampImage" src="{{ asset('images/admin/news-no-image.jpg') }}" alt="Загруженное изображение" width="240">
                 </div>
 
 
