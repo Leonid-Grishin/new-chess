@@ -17,19 +17,19 @@ class MainVideoController extends Controller
         $currentPoster = $this->findAsset(
             $directory,
             'poster',
-            ['jpg', 'jpeg', 'png', 'webp']
+            ['jpg']
         );
 
         $currentVideo = $this->findAsset(
             $directory,
             'video',
-            ['mp4', 'webm', 'ogg']
+            ['mp4']
         );
 
         $currentVideoPreview = $this->findAsset(
             $directory,
             'video-prev',
-            ['mp4', 'webm', 'ogg']
+            ['mp4']
         );
 
         return view('admin.video', [
@@ -48,39 +48,37 @@ class MainVideoController extends Controller
             'poster' => [
                 'nullable',
                 'image',
-                'mimes:jpg,jpeg,png,webp',
+                'mimes:jpg',
+                'extensions:jpg',
                 'max:5120',
             ],
 
             'video' => [
                 'nullable',
                 'file',
-                'mimes:mp4,webm,ogg',
+                'mimes:mp4',
+                'extensions:mp4',
             ],
 
             'video_prev' => [
                 'nullable',
                 'file',
-                'mimes:mp4,webm,ogg',
+                'mimes:mp4',
+                'extensions:mp4',
             ],
         ], [
             'poster.image' => 'Превью должно быть изображением.',
 
-            'poster.mimes' => [
-                'Превью должно быть в формате JPG, PNG или WEBP.',
-            ],
+            'poster.mimes' => 'Превью должно быть в формате JPG (.jpg).',
+            'poster.extensions' => 'Превью должно иметь расширение .jpg.',
 
-            'poster.max' => [
-                'Размер изображения не должен превышать 5 МБ.',
-            ],
+            'poster.max' => 'Размер изображения не должен превышать 5 МБ.',
 
-            'video.mimes' => [
-                'Основное видео должно быть в формате MP4, WEBM или OGG.',
-            ],
+            'video.mimes' => 'Основное видео должно быть в формате MP4 (.mp4).',
+            'video.extensions' => 'Основное видео должно иметь расширение .mp4.',
 
-            'video_prev.mimes' => [
-                'Превью-видео должно быть в формате MP4, WEBM или OGG.',
-            ],
+            'video_prev.mimes' => 'Превью-видео должно быть в формате MP4 (.mp4).',
+            'video_prev.extensions' => 'Превью-видео должно иметь расширение .mp4.',
         ]);
 
         $directory = public_path('video');

@@ -55,10 +55,10 @@
                                    class="form-control-file"
                                    name="poster"
                                    id="videoPoster"
-                                   accept="image/jpeg,image/png,image/webp">
+                                   accept=".jpg">
 
                             <small class="form-text text-muted">
-                                Форматы: JPG, 1280px * 538px.
+                                Формат: JPG (.jpg), 1280px * 538px.
                                 Максимальный размер — 5 МБ.
                             </small>
 
@@ -112,10 +112,10 @@
                                    class="form-control-file"
                                    name="video"
                                    id="videoFile"
-                                   accept="video/mp4,video/webm,video/ogg">
+                                   accept=".mp4">
 
                             <small class="form-text text-muted">
-                                Форматы: MP4.
+                                Формат: MP4 (.mp4).
                             </small>
 
                             @if($currentVideo)
@@ -175,11 +175,11 @@
                                    class="form-control-file"
                                    name="video_prev"
                                    id="videoPrevFile"
-                                   accept="video/mp4,video/webm,video/ogg">
+                                   accept=".mp4">
 
                             <small class="form-text text-muted">
                                 Используется как preview-видео.
-                                Форматы: MP4, 1520px * 640px.
+                                Формат: MP4 (.mp4), 1520px * 640px.
                             </small>
 
                             @if($currentVideoPreview)
