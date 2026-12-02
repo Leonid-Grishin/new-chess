@@ -4,213 +4,137 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Teacher;
-use App\Models\TeacherAchievement;
+use App\Services\AdminFormState;
 use App\Services\TeacherImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class TeacherController extends Controller
 {
+    private const ACHIEVEMENT_NOT_FOUND = 'Достижение не найдено у этого преподавателя. Обновите страницу.';
+
     public function __construct(private TeacherImageStorage $images)
     {
     }
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
         $teachers = Teacher::orderBy('order', 'asc')->get();
         return view('admin.teachers.index', ['teachers' => $teachers]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('admin.teachers.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request): RedirectResponse
     {
-        $rules = [
-            'name' => ['required'],
-            'rank' => ['required'],
-            'order' => ['required'],
-            'image' => ['bail', 'required', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
-            'camp_image' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
-        ];
+        $data = $this->validatedData($request);
 
-        $messages = [
-            'name.required' => 'Укажите Имя',
-            'rank.required' => 'Укажите Звание',
-            'order.required' => 'Укажите Порядок сортировки',
-            'image.required' => 'Добавьте Изображение jpg',
-            'image.mimes' => 'Изображение должно быть в формате jpg',
-        ];
-
-        $request->validate($rules, array_merge($messages, $this->imageMessages()));
-        $data = $request->except(['image', 'camp_image']);
-
-        if(isset($data['is_camp_teacher'])){
-            $data['is_camp_teacher'] = 1;
-        } else {
-            $data['is_camp_teacher'] = 0;
-        }
-
-        return $this->saveWithImages($request, function (array $images) use ($data) {
-            $data = array_merge($data, $images);
-            $teacher = Teacher::create($data);
-
-            if(isset($data['achievement']) and count($data['achievement']) > 0) {
-                $achievements = [];
-                foreach ($data['achievement'] as $achievement) {
-                    $achievements[] = new TeacherAchievement([
-                        'title' => $achievement['title'] ?? '',
-                        'order' => $achievement['order'] ?? 0,
-                        'is_camp_achievement' => $achievement['is_camp_achievement'] ?? 0,
-                    ]);
-                }
-                $teacher->achievements()->saveMany($achievements);
-            }
-
+        return $this->saveWithImages($request, function (array $images, array &$oldImages) use ($data) {
+            $teacher = Teacher::create(array_merge(Arr::except($data, ['image', 'camp_image', 'achievement']), $images));
+            $this->saveAchievements($teacher, $data['achievement'] ?? []);
             return redirect()->route('admin.teachers')->with('success', 'Преподаватель добавлен');
         });
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $teacher = Teacher::findOrFail($id);
+        $teacher = Teacher::with('achievements')->findOrFail($id);
         return view('admin.teachers.edit', ['teacher' => $teacher]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
         $teacher = Teacher::findOrFail($id);
-        $rules = [
-            'name' => ['required'],
-            'rank' => ['required'],
-            'order' => ['required'],
-            'image' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
+        $data = $this->validatedData($request, $teacher);
+
+        return $this->saveWithImages($request, function (array $images, array &$oldImages) use ($data, $teacher) {
+            $teacher = Teacher::lockForUpdate()->findOrFail($teacher->id);
+            $oldImages = [$teacher->image, $teacher->camp_image];
+            $teacher->fill(array_merge(Arr::except($data, ['image', 'camp_image', 'achievement']), $images))->saveOrFail();
+            $this->saveAchievements($teacher, $data['achievement'] ?? []);
+            return redirect()->route('admin.teachers')->with('success', 'Данные преподавателя обновлены');
+        });
+    }
+
+    private function validatedData(Request $request, ?Teacher $teacher = null): array
+    {
+        AdminFormState::remember($request);
+        $data = $request->validate([
+            'name' => ['bail', 'required', 'string', 'max:255'],
+            'rank' => ['bail', 'required', 'string', 'max:255'],
+            'order' => ['bail', 'required', 'integer', 'min:-2147483648', 'max:2147483647'],
+            'camp_order' => ['bail', 'nullable', 'integer', 'min:-2147483648', 'max:2147483647'],
+            'tg' => ['bail', 'nullable', 'string', 'max:255'],
+            'is_camp_teacher' => ['bail', 'nullable', 'boolean'],
+            'image' => ['bail', $teacher ? 'nullable' : 'required', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
             'camp_image' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
-            'achievement' => ['nullable', 'array'],
-            'achievement.*' => ['array'],
-            'achievement.*.id' => ['bail', 'nullable', 'integer', Rule::exists('teacher_achievements', 'id')->where('teacher_id', $id)],
-        ];
-
-        $messages = [
-            'name.required' => 'Укажите Имя',
-            'rank.required' => 'Укажите Звание',
-            'order.required' => 'Укажите Порядок сортировки',
-        ];
-
-
-
-        $request->validate($rules, array_merge($messages, $this->imageMessages(), [
+            'achievement' => ['bail', 'nullable', 'array'],
+            'achievement.*' => ['bail', 'required', 'array:id,title,order,is_camp_achievement'],
+            'achievement.*.id' => $teacher
+                ? ['bail', 'nullable', 'integer', 'distinct', Rule::exists('teacher_achievements', 'id')->where('teacher_id', $teacher->id)]
+                : ['nullable', 'prohibited'],
+            'achievement.*.title' => ['bail', 'required', 'string', 'max:255'],
+            'achievement.*.order' => ['bail', 'nullable', 'integer', 'min:-2147483648', 'max:2147483647'],
+            'achievement.*.is_camp_achievement' => ['bail', 'nullable', 'boolean'],
+        ], array_merge([
+            'required' => 'Заполните поле «:attribute».',
+            'string' => 'Поле «:attribute» должно быть текстом.',
+            'integer' => 'Поле «:attribute» должно быть целым числом.',
+            'boolean' => 'Недопустимое значение поля «:attribute».',
+            'min' => ['numeric' => 'Поле «:attribute» не может быть меньше :min.'],
+            'max' => [
+                'numeric' => 'Поле «:attribute» не может быть больше :max.',
+                'string' => 'Поле «:attribute» должно содержать не более :max символов.',
+            ],
             'achievement.array' => 'Не удалось распознать список достижений. Обновите страницу.',
             'achievement.*.array' => 'Не удалось распознать строку достижения. Обновите страницу.',
+            'achievement.*.id.prohibited' => 'У нового преподавателя не может быть существующих достижений. Обновите страницу.',
             'achievement.*.id.integer' => 'Не удалось распознать достижение. Обновите страницу.',
-            'achievement.*.id.exists' => 'Достижение не найдено у этого преподавателя. Обновите страницу.',
-        ]));
-
-        return $this->saveWithImages(
-            $request,
-            fn (array $images) => $this->updateTeacher($request, $teacher, $images),
-            [$teacher->image, $teacher->camp_image],
-        );
+            'achievement.*.id.distinct' => 'Одно достижение указано несколько раз. Обновите страницу.',
+            'achievement.*.id.exists' => self::ACHIEVEMENT_NOT_FOUND,
+            'image.required' => 'Добавьте изображение JPG (.jpg).',
+        ], $this->imageMessages()), [
+            'name' => 'Имя', 'rank' => 'Звание', 'order' => 'Порядок сортировки',
+            'camp_order' => 'Порядок для лагеря', 'tg' => 'Контакт преподавателя',
+            'is_camp_teacher' => 'Преподаватель лагеря',
+            'achievement.*' => 'Достижение', 'achievement.*.title' => 'Текст достижения',
+            'achievement.*.order' => 'Порядок достижения', 'achievement.*.is_camp_achievement' => 'Достижение для лагеря',
+        ]);
+        $data['is_camp_teacher'] = $request->boolean('is_camp_teacher');
+        return $data;
     }
 
-    private function updateTeacher(Request $request, Teacher $teacher, array $images)
+    private function saveAchievements(Teacher $teacher, array $rows): void
     {
-        $id = $teacher->getKey();
-        $data = array_merge($request->except(['image', 'camp_image']), $images);
-
-        if(isset($data['is_camp_teacher'])){
-            $data['is_camp_teacher'] = 1;
-        } else {
-            $data['is_camp_teacher'] = 0;
-        }
-
-        $teacher->update($data);
-
-        $currentTeacherAchievements = TeacherAchievement::where('teacher_id', $id)->get();
-
-        $newTeacherAchievements = array_filter($request->achievement ?? [], function($teacherAchievement){
-            return !isset($teacherAchievement['id']);
-        });
-
-        $idsTeacherAchievements = array_map(function ($teacherAchievement){
-            return $teacherAchievement['id'];
-        }, array_filter($request->achievement ?? [], function($teacherAchievement){
-            return isset($teacherAchievement['id']);
-        }));
-
-        $removedTeacherAchievements = $currentTeacherAchievements->filter(function($teacherAchievement) use($idsTeacherAchievements) {
-            return !in_array($teacherAchievement->id, $idsTeacherAchievements);
-        });
-
-        $remainAchievements = $currentTeacherAchievements->filter(function($teacherAchievement) use($idsTeacherAchievements) {
-            return in_array($teacherAchievement->id, $idsTeacherAchievements);
-        });
-
-        $remainIdsAchievements = $remainAchievements->map(function ($teacherAchievement) {
-            return $teacherAchievement->id;
-        } )->toArray();
-
-        $remainTeacherAchievements = array_filter($request->achievement ?? [], function ($teacherAchievement) use($remainIdsAchievements) {
-            return isset($teacherAchievement['id']) && in_array($teacherAchievement['id'], $remainIdsAchievements);
-        });
-
-        $remainAchievements = $remainAchievements->mapWithKeys(function ($teacherAchievement, $key) {
-            return [$teacherAchievement->id => $teacherAchievement];
-        });
-
-        if(count($removedTeacherAchievements)) {
-            foreach ($removedTeacherAchievements as $removedTeacherAchievement) {
-                TeacherAchievement::destroy($removedTeacherAchievement->id);
+        $savedIds = [];
+        foreach ($rows as $index => $row) {
+            $id = $row['id'] ?? null;
+            $achievement = $id ? $teacher->achievements()->whereKey($id)->lockForUpdate()->first() : null;
+            if ($id && !$achievement) {
+                throw ValidationException::withMessages(['achievement.'.$index.'.id' => self::ACHIEVEMENT_NOT_FOUND]);
             }
-        }
-
-        if(count($newTeacherAchievements)) {
-            foreach ($newTeacherAchievements as $newTeacherAchievement) {
-                $newTeacherAchievement['teacher_id'] = $teacher->id;
-                TeacherAchievement::create($newTeacherAchievement);
+            $attributes = [
+                'title' => $row['title'],
+                'order' => $row['order'] ?? 0,
+                'is_camp_achievement' => in_array($row['is_camp_achievement'] ?? null, [true, 1, '1'], true),
+            ];
+            if ($achievement) {
+                $achievement->fill($attributes)->saveOrFail();
+            } else {
+                $achievement = $teacher->achievements()->create($attributes);
             }
+            $savedIds[] = $achievement->id;
         }
-
-        //dd($remainTeacherAchievements);
-
-        if(count($remainTeacherAchievements)) {
-            foreach ($remainTeacherAchievements as $remainTeacherAchievement) {
-                if(isset($remainTeacherAchievement['is_camp_achievement'])) {
-
-                    $remainTeacherAchievement['is_camp_achievement'] = 1;
-                } else {
-                    $remainTeacherAchievement['is_camp_achievement'] = 0;
-                }
-                $remainAchievements[$remainTeacherAchievement['id']]->update($remainTeacherAchievement);
-            }
-        }
-
-        return redirect()->route('admin.teachers')->with('success', 'Данные преподавателя обновлены');
+        $teacher->achievements()->whereNotIn('id', $savedIds)->delete();
     }
 
-
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
         $teacher = Teacher::findOrFail($id);
@@ -219,33 +143,31 @@ class TeacherController extends Controller
         foreach (array_unique($oldImages) as $path) {
             $this->images->deleteIfUnused($path);
         }
-
         return redirect()->route('admin.teachers')->with('success', 'Преподаватель удалена');
     }
 
-    private function saveWithImages(Request $request, callable $save, array $oldImages = []): RedirectResponse
+    private function saveWithImages(Request $request, callable $save): RedirectResponse
     {
         $images = [];
-
+        $oldImages = [];
         try {
             foreach (['image', 'camp_image'] as $field) {
                 if ($request->hasFile($field)) {
                     $images[$field] = $this->images->store($request->file($field));
                 }
             }
-
-            $response = DB::transaction(fn () => $save($images));
+            $response = DB::transaction(function () use ($save, $images, &$oldImages) {
+                return $save($images, $oldImages);
+            });
         } catch (\Throwable $exception) {
             foreach ($images as $path) {
                 $this->images->discard($path);
             }
             throw $exception;
         }
-
         foreach (array_unique($oldImages) as $path) {
             $this->images->deleteIfUnused($path);
         }
-
         return $response;
     }
 
@@ -258,7 +180,6 @@ class TeacherController extends Controller
             $messages[$field.'.extensions'] = $label.' должна иметь расширение .jpg.';
             $messages[$field.'.max'] = $label.' не должна превышать 5 МБ.';
         }
-
         return $messages;
     }
 }

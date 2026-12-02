@@ -2,11 +2,11 @@
     <div class="achievement-container mt-3 border border-secondary p-2" >
         <input class="teacher-achievement-id-input" type="hidden" name="" value="">
         <label class="d-flex">
-            <textarea type="text" class="form-control teacher-achievement-title-input" name="" placeholder="Опишите достижение" style="width: 50%;"></textarea>
+            <textarea class="form-control teacher-achievement-title-input" name="" placeholder="Опишите достижение" style="width: 50%;" maxlength="255" required></textarea>
             <span class="d-block ml-3 d-flex flex-wrap align-items-center teacher-achievement-title-label">Достижение</span>
         </label>
         <label class="d-flex mt-2">
-            <input style="width: 50px" type="text" class="mr-2 form-control teacher-achievement-order-input" name="" value="">
+            <input style="width: 100px" type="number" class="mr-2 form-control teacher-achievement-order-input" name="" value="0" min="-2147483648" max="2147483647">
             <span class="d-block ml-3 d-flex flex-wrap align-items-center teacher-achievement-order-label">Сортировка для Достижения</span>
         </label>
 

@@ -1,4 +1,9 @@
 @extends('layouts.admin')
+@inject('formState', 'App\Services\AdminFormState')
+@php
+    $form = $formState->scope('admin.teachers.store');
+    $achievements = $form->rows('achievement', array_fill(0, 4, ['title' => '', 'order' => 0]), ['id', 'title', 'order', 'is_camp_achievement']);
+@endphp
 @section('title', 'Добавление преподавателя')
 
 @section('breadcrumbs')
@@ -10,6 +15,9 @@
 
 @section('content')
     <x-validation-errors />
+    @if($form->active())
+        <p class="text-muted">Введённые значения восстановлены. Фотографии нужно выбрать заново.</p>
+    @endif
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
@@ -24,21 +32,21 @@
             <div class="card-body">
                 <div class="form-group">
                     <label for="inputName">Имя</label>
-                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Имя" value="{{ old('name') }}">
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Имя" value="{{ $form->old('name') }}" maxlength="255" required>
                     @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group">
                     <label for="inputRank">Звание</label>
-                    <input type="text" class="form-control @error('rank') is-invalid @enderror" name="rank" id="inputRank" placeholder="Звание, например Кандидат в Мастера Спорта" value="{{ old('rank') }}">
+                    <input type="text" class="form-control @error('rank') is-invalid @enderror" name="rank" id="inputRank" placeholder="Звание, например Кандидат в Мастера Спорта" value="{{ $form->old('rank') }}" maxlength="255" required>
                     @error('rank')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group">
                     <label for="inputOrder">Порядок сортировки</label>
-                    <input type="text" class="form-control @error('order') is-invalid @enderror" id="inputOrder" name="order" placeholder="Порядок сортировки, например 1" value="{{ old('order') }}">
+                    <input type="number" class="form-control @error('order') is-invalid @enderror" id="inputOrder" name="order" placeholder="Порядок сортировки, например 1" value="{{ $form->old('order') }}" min="-2147483648" max="2147483647" required>
                     @error('order')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -59,7 +67,8 @@
 
 
                 <label class="d-flex mt-5">
-                    <input style="width: 50px" type="checkbox" class="mr-2 form-control teacher-achievement-is-camp-input"  name="is_camp_teacher" value="1">
+                    <input type="hidden" name="is_camp_teacher" value="0">
+                    <input style="width: 50px" type="checkbox" class="mr-2 form-control teacher-achievement-is-camp-input" name="is_camp_teacher" value="1" @checked($form->checked('is_camp_teacher'))>
                     <span class="d-block ml-3 d-flex flex-wrap align-items-center">Если ведет летний лагерь отметить <span class="text-info ml-3">Галочка - Да</span></span>
                 </label>
 
@@ -85,27 +94,7 @@
                 <div class="form-group achievements-wrapper mt-5">
                     <p class="bg-danger text-light">Нужно указать обязательно 4 общих достижения и если тренер будет в лагере то 2 достижения для лагеря</p>
                     <button class="add-teacher-achievement-button bg-success" type="button">Добавить достижение</button>
-                    @for($i = 0; $i < 4; $i++)
-                        <div class="achievement-container mt-3 border border-secondary p-2" >
-                            <label class="d-flex">
-                                <textarea type="text" class="form-control teacher-achievement-title-input" name="{{ "achievement[".$i."][title]"}}" placeholder="Опишите достижение" style="width: 50%;"></textarea>
-                                <span class="d-block ml-3 d-flex flex-wrap align-items-center">Достижение</span>
-                            </label>
-                            <label class="d-flex mt-2">
-                                <input style="width: 50px" type="text" class="mr-2 form-control teacher-achievement-order-input" name="{{ "achievement[".$i."][order]"}}" value="{{ old("achievement[".$i."][order]") }}">
-                                <span class="d-block ml-3 d-flex flex-wrap align-items-center teacher-achievement-order-label">Сортировка для Достижения</span>
-                            </label>
-
-                            <div>
-                                <button type="button" class="button-delete__second-level bg-danger float-right">Удалить достижение</button>
-                            </div>
-
-                            <label class="d-flex mt-2">
-                                <input style="width: 50px" type="checkbox" class="mr-2 form-control teacher-achievement-is-camp-input"  name="{{ "achievement[".$i."][is_camp_achievement]"}}" value="1">
-                                <span class="d-block ml-3 d-flex flex-wrap align-items-center">Достижение только на страницу лагеря <span class="text-info ml-3">Галочка - Да</span></span>
-                            </label>
-                        </div>
-                    @endfor
+                    <x-admin-teacher-achievements :items="$achievements" />
 
                 </div>
             </div>
