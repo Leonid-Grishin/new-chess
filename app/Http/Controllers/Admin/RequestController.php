@@ -11,7 +11,7 @@ class RequestController extends Controller
      */
     public function index()
     {
-        $requests = \App\Models\Request::paginate(30);
+        $requests = \App\Models\Request::orderByDesc('created_at')->orderByDesc('id')->paginate(30);
         return view('admin.requests.index', ['requests' => $requests]);
     }
 

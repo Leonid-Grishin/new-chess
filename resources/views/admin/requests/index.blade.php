@@ -11,7 +11,7 @@
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
-                <h1 class="h1 text-center">Заявки: {{ count($requests) }}</h1>
+                <h1 class="h1 text-center">Заявки: {{ $requests->total() }}</h1>
             </div>
         </div><!-- /.container-fluid -->
     </section>
