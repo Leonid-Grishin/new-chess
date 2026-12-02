@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Services\AdminFormState;
 use App\Services\ReviewFileStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -101,9 +102,10 @@ class ReviewController extends Controller
 
     private function validatedData(Request $request, bool $filesRequired): array
     {
+        AdminFormState::remember($request);
         return $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
-            'description' => ['required', 'string'],
+            'name' => ['bail', 'nullable', 'string', 'max:255'],
+            'description' => ['bail', 'required', 'string', 'max:255'],
             'poster' => ['bail', $filesRequired ? 'required' : 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
             'video' => ['bail', $filesRequired ? 'required' : 'nullable', 'file', 'mimes:mp4', 'extensions:mp4', 'max:'.self::MAX_VIDEO_KILOBYTES],
         ], [
@@ -111,6 +113,7 @@ class ReviewController extends Controller
             'name.max' => 'Имя не должно быть длиннее 255 символов.',
             'description.required' => 'Добавьте описание',
             'description.string' => 'Укажите описание текстом.',
+            'description.max' => 'Описание не должно быть длиннее 255 символов.',
             'poster.required' => 'Добавьте обложку для видео',
             'poster.image' => 'Обложка должна быть изображением JPG.',
             'poster.mimes' => 'Обложка должна быть в формате JPG (.jpg).',

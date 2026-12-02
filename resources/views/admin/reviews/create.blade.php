@@ -1,4 +1,6 @@
 @extends('layouts.admin')
+@inject('formState', 'App\Services\AdminFormState')
+@php($form = $formState->scope('admin.reviews.store'))
 @section('title', 'Добавление отзыва')
 
 @section('breadcrumbs')
@@ -9,6 +11,9 @@
 @endsection
 
 @section('content')
+    @if($form->active())
+        <p class="text-muted mx-3">Введённые значения восстановлены. Обложку и видео нужно выбрать заново.</p>
+    @endif
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
@@ -45,14 +50,14 @@
                 </div>
                 <div class="form-group">
                     <label for="inputName">Имя</label>
-                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Добавьте имя" value="{{ old('name') }}">
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Добавьте имя" value="{{ $form->old('name') }}" maxlength="255">
                     @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group">
                     <label for="inputDescription">Описание</label>
-                    <textarea class="form-control @error('description') is-invalid @enderror" id="inputDescription" name="description" placeholder="Добавьте краткую суть отзыва" rows="3">{{ old('description') }}</textarea>
+                    <textarea class="form-control @error('description') is-invalid @enderror" id="inputDescription" name="description" placeholder="Добавьте краткую суть отзыва" rows="3" maxlength="255" required>{{ $form->old('description') }}</textarea>
                     @error('description')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

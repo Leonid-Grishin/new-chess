@@ -1,4 +1,6 @@
 @extends('layouts.admin')
+@inject('formState', 'App\Services\AdminFormState')
+@php($form = $formState->scope('admin.students.store'))
 @section('title', 'Добавление ученика')
 
 @section('breadcrumbs')
@@ -9,6 +11,9 @@
 @endsection
 
 @section('content')
+    @if($form->active())
+        <p class="text-muted mx-3">Введённые значения восстановлены. Если вы меняли фотографию, выберите её заново.</p>
+    @endif
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
@@ -38,7 +43,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputName">Имя Ученика</label>
-                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" placeholder="Введите имя" value="{{ old('name') }}">
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="inputName" name="name" maxlength="45" required placeholder="Введите имя" value="{{ $form->old('name') }}">
                     @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -46,7 +51,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputBirth">Дата рождения</label>
-                    <input type="date" class="form-control @error('birth_date') is-invalid @enderror" id="inputBirth" name="birth_date" value="{{ old('birth_date') }}">
+                    <input type="date" class="form-control @error('birth_date') is-invalid @enderror" id="inputBirth" name="birth_date" min="1000-01-01" max="9999-12-31" value="{{ $form->old('birth_date') }}">
                     @error('birth_date')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -54,7 +59,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputFshr">ФШР ID</label>
-                    <input type="text" class="form-control @error('fshr_id') is-invalid @enderror" name="fshr_id" id="inputFshr" placeholder="Добавьте ФШР ID" value="{{ old('fshr_id') }}">
+                    <input type="text" class="form-control @error('fshr_id') is-invalid @enderror" name="fshr_id" inputmode="numeric" pattern="[0-9]+" id="inputFshr" placeholder="Добавьте ФШР ID" value="{{ $form->old('fshr_id') }}">
                     @error('fshr_id')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -62,7 +67,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputParent">Имя Родителя</label>
-                    <input type="text" class="form-control @error('parent') is-invalid @enderror" name="parent" id="inputParent" placeholder="Добавьте имя родителя" value="{{ old('parent') }}">
+                    <input type="text" class="form-control @error('parent') is-invalid @enderror" name="parent" maxlength="45" id="inputParent" placeholder="Добавьте имя родителя" value="{{ $form->old('parent') }}">
                     @error('parent')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -70,7 +75,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputTelephone">Телефон</label>
-                    <input type="text" class="form-control @error('telephone') is-invalid @enderror" name="telephone" id="inputTelephone" placeholder="Введите телефон" value="{{ old('telephone') }}">
+                    <input type="tel" class="form-control @error('telephone') is-invalid @enderror" name="telephone" maxlength="20" id="inputTelephone" placeholder="Введите телефон" value="{{ $form->old('telephone') }}">
                     @error('telephone')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -78,7 +83,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputEmail">Почта</label>
-                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="inputEmail" name="email" placeholder="Введите почту" value="{{ old('email') }}">
+                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="inputEmail" name="email" maxlength="45" placeholder="Введите почту" value="{{ $form->old('email') }}">
                     @error('email')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -86,7 +91,7 @@
 
                 <div class="form-group col-md-12 mb-5">
                     <label for="inputDescription">Описание (заметки)</label>
-                    <textarea class="form-control @error('description') is-invalid @enderror" id="inputDescription" name="description" placeholder="Добавьте описание" rows="3">{{ old('description') }}</textarea>
+                    <textarea class="form-control @error('description') is-invalid @enderror" id="inputDescription" name="description" maxlength="255" placeholder="Добавьте описание" rows="3">{{ $form->old('description') }}</textarea>
                     @error('description')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -96,7 +101,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputRatingClassic">Рейтинг по Классике</label>
-                    <input type="text" class="form-control @error('rating_classic') is-invalid @enderror" id="inputRatingClassic" name="rating_classic" placeholder="Добавьте рейтинг по Классике" value="{{ old('rating_classic') }}">
+                    <input type="number" class="form-control @error('rating_classic') is-invalid @enderror" id="inputRatingClassic" name="rating_classic" min="0" max="2147483647" placeholder="Добавьте рейтинг по Классике" value="{{ $form->old('rating_classic') }}">
                     @error('rating_classic')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -104,7 +109,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputRatingRapid">Рейтинг по Быстрым</label>
-                    <input type="text" class="form-control @error('rating_rapid') is-invalid @enderror" id="inputRatingRapid" name="rating_rapid" placeholder="Добавьте рейтинг по Быстрым" value="{{ old('rating_rapid') }}">
+                    <input type="number" class="form-control @error('rating_rapid') is-invalid @enderror" id="inputRatingRapid" name="rating_rapid" min="0" max="2147483647" placeholder="Добавьте рейтинг по Быстрым" value="{{ $form->old('rating_rapid') }}">
                     @error('rating_rapid')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -112,7 +117,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputRatingBlitz">Рейтинг по Блицу</label>
-                    <input type="text" class="form-control @error('rating_blitz') is-invalid @enderror" id="inputRatingBlitz" name="rating_blitz" placeholder="Добавьте рейтинг по Блицу" value="{{ old('rating_blitz') }}">
+                    <input type="number" class="form-control @error('rating_blitz') is-invalid @enderror" id="inputRatingBlitz" name="rating_blitz" min="0" max="2147483647" placeholder="Добавьте рейтинг по Блицу" value="{{ $form->old('rating_blitz') }}">
                     @error('rating_blitz')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -122,8 +127,8 @@
                     <label for="selectRatingClassicChange">Изменение рейтинга по Классике</label>
                     <select class="form-control @error('rating_classic_change_class') is-invalid @enderror" id="selectRatingClassicChange" name="rating_classic_change_class">
                         <option value>Изменение рейтинга по Классике...</option>
-                        <option {{ old('rating_classic_change_class') == 'up' ? "selected" : "" }} value="up">Увеличился</option>
-                        <option {{ old('rating_classic_change_class') == 'down' ? "selected" : "" }} value="down">Уменьшился</option>
+                        <option {{ $form->old('rating_classic_change_class') == 'up' ? "selected" : "" }} value="up">Увеличился</option>
+                        <option {{ $form->old('rating_classic_change_class') == 'down' ? "selected" : "" }} value="down">Уменьшился</option>
                     </select>
                     @error('rating_classic_change_class')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -134,8 +139,8 @@
                     <label for="selectRatingRapidChange">Изменение рейтинга по Быстрым</label>
                     <select class="form-control @error('rating_rapid_change_class') is-invalid @enderror" id="selectRatingRapidChange" name="rating_rapid_change_class">
                         <option value>Изменение рейтинга по Быстрым...</option>
-                        <option {{ old('rating_rapid_change_class') == 'up' ? "selected" : "" }} value="up">Увеличился</option>
-                        <option {{ old('rating_rapid_change_class') == 'down' ? "selected" : "" }} value="down">Уменьшился</option>
+                        <option {{ $form->old('rating_rapid_change_class') == 'up' ? "selected" : "" }} value="up">Увеличился</option>
+                        <option {{ $form->old('rating_rapid_change_class') == 'down' ? "selected" : "" }} value="down">Уменьшился</option>
                     </select>
                     @error('rating_rapid_change_class')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -146,8 +151,8 @@
                     <label for="selectRatingBlitzChange">Изменение рейтинга по Блицу</label>
                     <select class="form-control @error('rating_blitz_change_class') is-invalid @enderror" id="selectRatingBlitzChange" name="rating_blitz_change_class">
                         <option value>Изменение рейтинга по Блицу...</option>
-                        <option {{ old('rating_blitz_change_class') == 'up' ? "selected" : "" }} value="up">Увеличился</option>
-                        <option {{ old('rating_blitz_change_class') == 'down' ? "selected" : "" }} value="down">Уменьшился</option>
+                        <option {{ $form->old('rating_blitz_change_class') == 'up' ? "selected" : "" }} value="up">Увеличился</option>
+                        <option {{ $form->old('rating_blitz_change_class') == 'down' ? "selected" : "" }} value="down">Уменьшился</option>
                     </select>
                     @error('rating_blitz_change_class')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -156,7 +161,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputRatingClassicChange">Изменение рейтинга по Классике (пункты)</label>
-                    <input type="text" class="form-control @error('rating_classic_change') is-invalid @enderror" id="inputRatingClassicChange" name="rating_classic_change" placeholder="Добавьте изменение рейтинга по Классике" value="{{ old('rating_classic_change') }}">
+                    <input type="number" class="form-control @error('rating_classic_change') is-invalid @enderror" id="inputRatingClassicChange" name="rating_classic_change" min="-2147483648" max="2147483647" placeholder="Добавьте изменение рейтинга по Классике" value="{{ $form->old('rating_classic_change') }}">
                     @error('rating_classic_change')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -164,7 +169,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputRatingRapidChange">Изменение рейтинга по Быстрым (пункты)</label>
-                    <input type="text" class="form-control @error('rating_rapid_change') is-invalid @enderror" id="inputRatingRapidChange" name="rating_rapid_change" placeholder="Добавьте изменение рейтинга по Быстрым" value="{{ old('rating_rapid_change') }}">
+                    <input type="number" class="form-control @error('rating_rapid_change') is-invalid @enderror" id="inputRatingRapidChange" name="rating_rapid_change" min="-2147483648" max="2147483647" placeholder="Добавьте изменение рейтинга по Быстрым" value="{{ $form->old('rating_rapid_change') }}">
                     @error('rating_rapid_change')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -172,7 +177,7 @@
 
                 <div class="form-group col-md-4">
                     <label for="inputRatingBlitzChange">Изменение рейтинга по Блицу (пункты)</label>
-                    <input type="text" class="form-control @error('rating_blitz_change') is-invalid @enderror" id="inputRatingBlitzChange" name="rating_blitz_change" placeholder="Добавьте изменение рейтинга по Блицу" value="{{ old('rating_blitz_change') }}">
+                    <input type="number" class="form-control @error('rating_blitz_change') is-invalid @enderror" id="inputRatingBlitzChange" name="rating_blitz_change" min="-2147483648" max="2147483647" placeholder="Добавьте изменение рейтинга по Блицу" value="{{ $form->old('rating_blitz_change') }}">
                     @error('rating_blitz_change')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

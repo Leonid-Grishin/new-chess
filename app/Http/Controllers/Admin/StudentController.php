@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Exceptions\RatingUpdateException;
 use App\Models\RatingUpdateRun;
 use App\Models\Student;
+use App\Services\AdminFormState;
 use App\Services\RatingUpdater;
 use App\Services\StudentImageStorage;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
@@ -48,9 +50,9 @@ class StudentController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $this->validateFields($request);
+        $data = $this->validateFields($request);
 
-        return $this->saveWithPhoto($request, function (array $data) {
+        return $this->saveWithPhoto($request, $data, function (array $data) {
             Student::create($data);
 
             return redirect()->route('admin.students')->with('success', 'Ученик добавлен');
@@ -84,9 +86,9 @@ class StudentController extends Controller
     public function update(Request $request, $id): RedirectResponse
     {
         $student = Student::findOrFail($id);
-        $this->validateFields($request);
+        $data = $this->validateFields($request);
 
-        return $this->saveWithPhoto($request, function (array $data) use ($student) {
+        return $this->saveWithPhoto($request, $data, function (array $data) use ($student) {
             $student->update($data);
 
             return redirect()->route('admin.students')->with('success', 'Информация по ученику обновлена');
@@ -141,25 +143,63 @@ class StudentController extends Controller
         return redirect()->route('admin.students')->with('success',  'Ученик восстановлен');
     }
 
-    private function validateFields(Request $request): void
+    private function validateFields(Request $request): array
     {
-        $request->validate([
-            'name' => ['required'],
-            'birth_date' => ['nullable', 'date'],
+        AdminFormState::remember($request);
+        $rules = [
+            'name' => ['bail', 'required', 'string', 'max:45'],
+            'parent' => ['bail', 'nullable', 'string', 'max:45'],
+            'email' => ['bail', 'nullable', 'string', 'max:45', 'email:rfc'],
+            'telephone' => ['bail', 'nullable', 'string', 'max:20', 'regex:/\A\+?(?=[0-9 ()\-.]*[0-9])[0-9 ()\-.]+\z/'],
+            'description' => ['bail', 'nullable', 'string', 'max:255'],
+            'birth_date' => ['bail', 'nullable', 'string', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:9999-12-31'],
+            'fshr_id' => ['bail', 'nullable', 'regex:/\A[0-9]+\z/', 'numeric', 'max:2147483647'],
             'photo' => ['bail', 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
-        ], [
-            'name.required' => 'Укажите Имя',
-            'birth_date.date' => 'Не верный формат даты',
+        ];
+        $attributes = [
+            'name' => 'Имя ученика', 'parent' => 'Имя родителя', 'email' => 'Почта', 'telephone' => 'Телефон',
+            'description' => 'Заметки', 'birth_date' => 'Дата рождения', 'fshr_id' => 'ID ФШР',
+        ];
+        foreach (['classic' => 'Классика', 'rapid' => 'Быстрые', 'blitz' => 'Блиц'] as $type => $label) {
+            $rules['rating_'.$type] = ['bail', 'nullable', 'integer', 'min:0', 'max:2147483647'];
+            $rules['rating_'.$type.'_change'] = ['bail', 'nullable', 'integer', 'min:-2147483648', 'max:2147483647'];
+            $rules['rating_'.$type.'_change_class'] = ['bail', 'nullable', 'string', Rule::in(['up', 'down'])];
+            $attributes['rating_'.$type] = 'Рейтинг: '.$label;
+            $attributes['rating_'.$type.'_change'] = 'Изменение рейтинга: '.$label;
+            $attributes['rating_'.$type.'_change_class'] = 'Направление изменения: '.$label;
+        }
+        $data = $request->validate($rules, [
+            'required' => 'Заполните поле «:attribute».',
+            'string' => 'Поле «:attribute» должно быть текстом.',
+            'integer' => 'Поле «:attribute» должно быть целым числом.',
+            'in' => 'Выберите допустимое значение поля «:attribute».',
+            'min' => ['numeric' => 'Поле «:attribute» не может быть меньше :min.'],
+            'max' => [
+                'numeric' => 'Поле «:attribute» не может быть больше :max.',
+                'string' => 'Поле «:attribute» должно содержать не более :max символов.',
+            ],
+            'email.email' => 'Укажите корректный адрес электронной почты.',
+            'telephone.regex' => 'Укажите телефон цифрами; допустимы +, пробелы, скобки, дефисы и точки.',
+            'fshr_id.regex' => 'ID ФШР должен состоять из цифр.',
+            'fshr_id.numeric' => 'ID ФШР должен состоять из цифр.',
+            'birth_date.date_format' => 'Укажите корректную дату рождения в формате ГГГГ-ММ-ДД.',
+            'birth_date.after_or_equal' => 'Укажите дату рождения от 01.01.1000 до 31.12.9999.',
+            'birth_date.before_or_equal' => 'Укажите дату рождения от 01.01.1000 до 31.12.9999.',
             'photo.image' => 'Фотография ученика должна быть изображением JPG.',
             'photo.mimes' => 'Фотография ученика должна быть в формате JPG (.jpg).',
             'photo.extensions' => 'Фотография ученика должна иметь расширение .jpg.',
             'photo.max' => 'Фотография ученика не должна превышать 5 МБ.',
-        ]);
+        ], $attributes);
+        if (isset($data['fshr_id'])) {
+            $data['fshr_id'] = (int) $data['fshr_id'];
+        }
+
+        return $data;
     }
 
-    private function saveWithPhoto(Request $request, callable $save, ?string $oldPhoto = null): RedirectResponse
+    private function saveWithPhoto(Request $request, array $data, callable $save, ?string $oldPhoto = null): RedirectResponse
     {
-        $data = $request->except(['photo']);
+        unset($data['photo']);
         $newPhoto = null;
 
         try {
