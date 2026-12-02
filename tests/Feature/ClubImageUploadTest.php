@@ -316,6 +316,9 @@ class ClubImageUploadTest extends TestCase
     {
         $item = $record->{$relation}()->sole();
         $row = ['id' => $item->id, 'sort_order' => 5, 'is_active' => 1];
+        if ($record instanceof ClubCampBlock) {
+            unset($row['is_active']);
+        }
         if ($record instanceof ClubOnlineBlock) {
             $row['text'] = 'Updated item';
         } else {

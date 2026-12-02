@@ -14,11 +14,16 @@ use App\Services\ClubLocationImageStorage;
 use App\Services\ClubOnlineImageStorage;
 use App\Services\ClubSliderImageStorage;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ClubController extends Controller
 {
+    private const ITEM_NOT_FOUND = 'Пункт не найден в этом блоке или уже удалён. Обновите страницу.';
+
     public function __construct(
         private ClubSliderImageStorage $sliderImages,
         private ClubLocationImageStorage $locationImages,
@@ -237,10 +242,13 @@ class ClubController extends Controller
                 'nullable',
                 'array',
             ],
+            'features.*' => ['bail', 'required', 'array:id,title,description,sort_order,is_active'],
             'features.*.id' => [
                 'bail',
                 'required',
                 'integer',
+                'distinct',
+                Rule::exists('address_features', 'id')->where('address_id', $address->id),
             ],
             'features.*.title' => [
                 'bail',
@@ -283,14 +291,8 @@ class ClubController extends Controller
             $this->replaceImages($address, $names, $this->locationImages, $old);
             $address->saveOrFail();
 
-            foreach ($validated['features'] ?? [] as $featureData) {
-                $feature = $address->features()
-                    ->whereKey($featureData['id'])
-                    ->first();
-
-                if (!$feature) {
-                    continue;
-                }
+            foreach ($validated['features'] ?? [] as $index => $featureData) {
+                $feature = $this->ownedItem($address->features(), $featureData['id'], 'features.'.$index.'.id');
 
                 $feature->update([
                     'title' => $featureData['title'],
@@ -312,6 +314,7 @@ class ClubController extends Controller
     public function updateOnlineBlock(Request $request)
     {
         AdminFormState::remember($request);
+        $onlineBlock = ClubOnlineBlock::first() ?? new ClubOnlineBlock();
         $validated = $request->validate([
             'title' => [
                 'bail',
@@ -338,10 +341,13 @@ class ClubController extends Controller
                 'nullable',
                 'array',
             ],
+            'items.*' => ['bail', 'required', 'array:id,text,sort_order,is_active'],
             'items.*.id' => [
                 'bail',
                 'required',
                 'integer',
+                'distinct',
+                Rule::exists('club_online_block_items', 'id')->where('club_online_block_id', $onlineBlock->id),
             ],
             'items.*.text' => [
                 'bail',
@@ -363,8 +369,8 @@ class ClubController extends Controller
             ],
         ], $this->validationMessages(), $this->validationAttributes('Заголовок онлайн-блока'));
 
-        $this->saveWithImages($request, $this->onlineImages, ['image'], function (array $names, array &$old) use ($validated) {
-            $onlineBlock = ClubOnlineBlock::lockForUpdate()->first() ?? new ClubOnlineBlock();
+        $this->saveWithImages($request, $this->onlineImages, ['image'], function (array $names, array &$old) use ($validated, $onlineBlock) {
+            $onlineBlock = $onlineBlock->exists ? ClubOnlineBlock::lockForUpdate()->findOrFail($onlineBlock->id) : $onlineBlock;
             $onlineBlock->fill([
                 'title' => $validated['title'],
                 'image_alt' => $validated['image_alt'] ?? null,
@@ -373,14 +379,8 @@ class ClubController extends Controller
             $this->replaceImages($onlineBlock, $names, $this->onlineImages, $old);
             $onlineBlock->saveOrFail();
 
-            foreach ($validated['items'] ?? [] as $itemData) {
-                $item = $onlineBlock->items()
-                    ->whereKey($itemData['id'])
-                    ->first();
-
-                if (!$item) {
-                    continue;
-                }
+            foreach ($validated['items'] ?? [] as $index => $itemData) {
+                $item = $this->ownedItem($onlineBlock->items(), $itemData['id'], 'items.'.$index.'.id');
 
                 $item->update([
                     'text' => $itemData['text'],
@@ -401,6 +401,7 @@ class ClubController extends Controller
     public function updateCampBlock(Request $request)
     {
         AdminFormState::remember($request);
+        $campBlock = ClubCampBlock::first() ?? new ClubCampBlock();
         $validated = $request->validate([
             'title' => [
                 'bail',
@@ -447,10 +448,13 @@ class ClubController extends Controller
                 'nullable',
                 'array',
             ],
+            'items.*' => ['bail', 'required', 'array:id,title,description,sort_order'],
             'items.*.id' => [
                 'bail',
                 'required',
                 'integer',
+                'distinct',
+                Rule::exists('club_camp_block_items', 'id')->where('club_camp_block_id', $campBlock->id),
             ],
             'items.*.title' => [
                 'bail',
@@ -473,8 +477,8 @@ class ClubController extends Controller
             ],
         ], $this->validationMessages(), $this->validationAttributes('Заголовок лагеря'));
 
-        $this->saveWithImages($request, $this->campImages, ['image_1', 'image_2'], function (array $names, array &$old) use ($validated) {
-            $campBlock = ClubCampBlock::lockForUpdate()->first() ?? new ClubCampBlock();
+        $this->saveWithImages($request, $this->campImages, ['image_1', 'image_2'], function (array $names, array &$old) use ($validated, $campBlock) {
+            $campBlock = $campBlock->exists ? ClubCampBlock::lockForUpdate()->findOrFail($campBlock->id) : $campBlock;
             $campBlock->fill([
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
@@ -485,14 +489,8 @@ class ClubController extends Controller
             $this->replaceImages($campBlock, $names, $this->campImages, $old);
             $campBlock->saveOrFail();
 
-            foreach ($validated['items'] ?? [] as $itemData) {
-                $item = $campBlock->items()
-                    ->whereKey($itemData['id'])
-                    ->first();
-
-                if (!$item) {
-                    continue;
-                }
+            foreach ($validated['items'] ?? [] as $index => $itemData) {
+                $item = $this->ownedItem($campBlock->items(), $itemData['id'], 'items.'.$index.'.id');
 
                 $item->update([
                     'title' => $itemData['title'],
@@ -506,6 +504,16 @@ class ClubController extends Controller
             'success',
             'Блок «Шахматный лагерь» успешно сохранён.'
         );
+    }
+
+    private function ownedItem(HasMany $items, int|string $id, string $field): Model
+    {
+        $item = $items->whereKey($id)->lockForUpdate()->first();
+        if (!$item) {
+            throw ValidationException::withMessages([$field => self::ITEM_NOT_FOUND]);
+        }
+
+        return $item;
     }
 
     private function saveWithImages(Request $request, ClubImageStorage $images, array $fields, callable $persist): void
@@ -575,6 +583,8 @@ class ClubController extends Controller
             'integer' => 'Поле «:attribute» должно быть целым числом.',
             'boolean' => 'Недопустимое значение поля «:attribute».',
             'array' => 'Не удалось распознать поле «:attribute». Обновите страницу.',
+            'exists' => self::ITEM_NOT_FOUND,
+            'distinct' => 'Один и тот же пункт указан несколько раз. Обновите страницу.',
             'min' => ['numeric' => 'Поле «:attribute» не может быть меньше :min.'],
             'max' => [
                 'numeric' => 'Поле «:attribute» не может быть больше :max.',
