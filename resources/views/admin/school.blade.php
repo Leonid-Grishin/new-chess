@@ -145,6 +145,7 @@
                                     name="sort_order"
                                     value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
+                                    max="4294967295"
                             >
 
                         </div>
@@ -312,6 +313,7 @@
                                             name="sort_order"
                                             value="{{ $form->old('sort_order', $promo->sort_order) }}"
                                             min="0"
+                                            max="4294967295"
                                     >
 
                                 </div>
@@ -506,6 +508,7 @@
                                     name="sort_order"
                                     value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
+                                    max="4294967295"
                             >
 
                         </div>
@@ -686,6 +689,7 @@
                                             name="sort_order"
                                             value="{{ $form->old('sort_order', $schoolSlider->sort_order) }}"
                                             min="0"
+                                            max="4294967295"
                                     >
 
                                 </div>
@@ -1029,6 +1033,7 @@
                                     name="sort_order"
                                     value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
+                                    max="4294967295"
                             >
 
                         </div>
@@ -1202,6 +1207,7 @@
                                             name="sort_order"
                                             value="{{ $form->old('sort_order', $studentGroup->sort_order) }}"
                                             min="0"
+                                            max="4294967295"
                                     >
 
                                 </div>

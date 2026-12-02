@@ -95,15 +95,19 @@ class SchoolController extends Controller
                 'max:255',
             ],
             'description' => [
+                'bail',
                 'nullable',
                 'string',
+                $this->textColumnRule(),
             ],
             'sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
-        ], $this->imageMessages('png'));
+        ], $this->validationMessages('png'), $this->validationAttributes('Заголовок промоблока'));
 
         $this->saveWithImages($request, $this->promoImages, ['image'], function (array $names) use ($validated) {
             Promo::create([
@@ -146,15 +150,19 @@ class SchoolController extends Controller
                 'max:255',
             ],
             'description' => [
+                'bail',
                 'nullable',
                 'string',
+                $this->textColumnRule(),
             ],
             'sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
-        ], $this->imageMessages('png'));
+        ], $this->validationMessages('png'), $this->validationAttributes('Заголовок промоблока'));
 
         $this->saveWithImages($request, $this->promoImages, ['image'], function (array $names, array &$old) use ($validated, $promo) {
             $promo = Promo::lockForUpdate()->findOrFail($promo->id);
@@ -274,11 +282,13 @@ class SchoolController extends Controller
                 'max:255',
             ],
             'sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes());
     }
 
     /*
@@ -297,12 +307,16 @@ class SchoolController extends Controller
                 'max:255',
             ],
             'description' => [
+                'bail',
                 'nullable',
                 'string',
+                $this->textColumnRule(),
             ],
             'text' => [
+                'bail',
                 'nullable',
                 'string',
+                $this->textColumnRule(),
             ],
             'image' => [
                 'bail',
@@ -317,7 +331,7 @@ class SchoolController extends Controller
                 'string',
                 'max:255',
             ],
-        ], $this->imageMessages());
+        ], $this->validationMessages(), $this->validationAttributes('Заголовок цели школы'));
 
         $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names, array &$old) use ($validated) {
             $schoolGoal = SchoolGoal::lockForUpdate()->first() ?? new SchoolGoal();
@@ -375,9 +389,11 @@ class SchoolController extends Controller
                 'max:255',
             ],
             'sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
             'items' => [
                 'nullable',
@@ -391,11 +407,13 @@ class SchoolController extends Controller
                 'max:1000',
             ],
             'items.*.sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
-        ], array_merge($this->imageMessages(), $this->groupItemMessages()));
+        ], array_merge($this->validationMessages(), $this->groupItemMessages()), $this->validationAttributes('Название группы'));
 
         $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names) use ($validated) {
             $studentGroup = StudentGroup::create([
@@ -441,9 +459,11 @@ class SchoolController extends Controller
                 'max:255',
             ],
             'sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
             'items' => [
                 'nullable',
@@ -463,11 +483,13 @@ class SchoolController extends Controller
                 'max:1000',
             ],
             'items.*.sort_order' => [
+                'bail',
                 'nullable',
                 'integer',
                 'min:0',
+                'max:4294967295',
             ],
-        ], array_merge($this->imageMessages(), $this->groupItemMessages()));
+        ], array_merge($this->validationMessages(), $this->groupItemMessages()), $this->validationAttributes('Название группы'));
 
         $this->saveWithImages($request, $this->schoolImages, ['image'], function (array $names, array &$old) use ($validated, $studentGroup) {
             $studentGroup = StudentGroup::lockForUpdate()->findOrFail($studentGroup->id);
@@ -606,9 +628,44 @@ class SchoolController extends Controller
         }
     }
 
-    private function imageMessages(string $extension = 'jpg'): array
+    private function textColumnRule(): \Closure
     {
-        $messages = [];
+        return static function (string $attribute, mixed $value, \Closure $fail): void {
+            if (is_string($value) && strlen($value) > 65535) {
+                $fail('Поле «:attribute» слишком длинное. Сократите текст.');
+            }
+        };
+    }
+
+    private function validationAttributes(string $title = 'Заголовок'): array
+    {
+        return [
+            'title' => $title,
+            'image_alt' => 'Описание изображения',
+            'description' => 'Описание блока',
+            'text' => 'Текст блока',
+            'sort_order' => 'Порядок сортировки',
+            'items' => 'Пункты группы',
+            'items.*.text' => 'Текст пункта',
+            'items.*.sort_order' => 'Порядок пункта',
+        ];
+    }
+
+    private function validationMessages(string $extension = 'jpg'): array
+    {
+        $messages = [
+            'required' => 'Заполните поле «:attribute».',
+            'string' => 'Поле «:attribute» должно быть текстом.',
+            'integer' => 'Поле «:attribute» должно быть целым числом.',
+            'array' => 'Не удалось распознать поле «:attribute». Обновите страницу.',
+            'min' => ['numeric' => 'Поле «:attribute» не может быть меньше :min.'],
+            'max' => [
+                'numeric' => 'Поле «:attribute» не может быть больше :max.',
+                'string' => 'Поле «:attribute» должно содержать не более :max символов.',
+                'array' => 'Поле «:attribute» должно содержать не более :max элементов.',
+                'file' => 'Файл в поле «:attribute» слишком большой.',
+            ],
+        ];
         $format = strtoupper($extension).' (.'.$extension.')';
         foreach (['image', 'image_big'] as $field) {
             $messages[$field.'.required'] = 'Добавьте изображение '.$format.'.';
