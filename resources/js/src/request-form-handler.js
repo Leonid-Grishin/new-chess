@@ -17,6 +17,11 @@ async function handleFormSubmit(event) {
     const formData = new FormData(form);
     const responseData = await postFormDataAsJson({ url, formData });
 
+    if ('rateLimitError' in responseData) {
+      showPopupMessage(false, responseData.rateLimitError);
+      return;
+    }
+
     if ('error' in responseData) {
 
       delete responseData['error'];
@@ -49,9 +54,9 @@ async function handleFormSubmit(event) {
   }
 }
 
-function showPopupMessage (isSuccess = true) {
+function showPopupMessage (isSuccess = true, message = null) {
   const pageBodyElement = document.body;
-  const popupElement = new PopupView(isSuccess).element;
+  const popupElement = new PopupView(isSuccess, message).element;
   pageBodyElement.insertAdjacentElement('beforeend', popupElement);
 
   const escKeyDownHandler = (evt) => {
@@ -83,6 +88,14 @@ async function postFormDataAsJson({ url, formData }) {
     body: formDataJsonString,
   };
   const response = await fetch(url, fetchOptions);
+
+  if (response.status === 429) {
+    const data = await response.json();
+    if (typeof data?.rateLimitError === 'string' && data.rateLimitError.length > 0) {
+      return data;
+    }
+    throw new Error('Unexpected rate limit response');
+  }
 
   if (!response.ok) {
     const errorMessage = await response.text();

@@ -4,14 +4,19 @@ import {getSitePhone} from "../src/site-settings.js";
 export default class PopupView {
   #element = null;
   isSuccess;
+  message;
 
-  constructor(isSuccess = true) {
+  constructor(isSuccess = true, message = null) {
     this.isSuccess = isSuccess;
+    this.message = message;
   }
 
   get element() {
     if (!this.#element) {
       this.#element = createElement(createPopupViewTemplate(this.isSuccess));
+      if (typeof this.message === 'string') {
+        this.#element.querySelector('.popup__description').textContent = this.message;
+      }
     }
 
     return this.#element;

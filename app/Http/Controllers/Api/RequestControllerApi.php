@@ -5,13 +5,19 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Mail\OrderNotificationMail;
 use App\Services\MaxMessenger;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 
 class RequestControllerApi extends Controller
 {
+    private const MAX_SUBMISSIONS = 5;
+    private const SUBMISSION_WINDOW_SECONDS = 60;
+
     public function store(Request $request, MaxMessenger $max) {
         if ($request->filled('website')) {
             return ['success' => 'Заявка отправлена'];
@@ -45,6 +51,13 @@ class RequestControllerApi extends Controller
         }
 
         $data = $validator->validated();
+        $retryAfter = $this->reserveSubmission($request);
+        if ($retryAfter !== null) {
+            return response()->json([
+                'rateLimitError' => 'Слишком много заявок. Повторите отправку через '.$retryAfter.' сек.',
+                'retryAfter' => $retryAfter,
+            ], 429, ['Retry-After' => (string) $retryAfter]);
+        }
 
         try {
             \App\Models\Request::create([
@@ -84,5 +97,24 @@ class RequestControllerApi extends Controller
         }*/
 
         return ['success' => 'Заявка отправлена'];
+    }
+
+    private function reserveSubmission(Request $request): ?int
+    {
+        $key = 'request-submit:'.hash('sha256', $request->ip() ?? '');
+
+        try {
+            // Reserve a slot atomically, then release the lock before SQL and MAX.
+            return Cache::store(config('cache.limiter'))->lock($key.':lock', 5)->block(3, function () use ($key) {
+                if (RateLimiter::tooManyAttempts($key, self::MAX_SUBMISSIONS)) {
+                    return max(1, RateLimiter::availableIn($key));
+                }
+
+                RateLimiter::hit($key, self::SUBMISSION_WINDOW_SECONDS);
+                return null;
+            });
+        } catch (LockTimeoutException) {
+            return 1;
+        }
     }
 }

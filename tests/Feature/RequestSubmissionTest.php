@@ -143,7 +143,8 @@ class RequestSubmissionTest extends TestCase
         $values = ['1', 1, true, 'true', 'yes', 'on'];
         $this->mock(MaxMessenger::class)->shouldReceive('sendMessage')->times(count($values))->andReturn(true);
 
-        foreach ($values as $agreement) {
+        foreach ($values as $index => $agreement) {
+            $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.'.($index + 1)]);
             $this->postJson(route('api.request'), array_replace($this->payload(), ['agreement' => $agreement]))
                 ->assertExactJson(['success' => 'Заявка отправлена']);
         }
