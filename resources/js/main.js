@@ -3,6 +3,7 @@ import {toggleAddressMenu} from "./src/toggle-address-menu.js";
 import {toggleHamburgerMenu} from "./src/toggle-hamburger-menu.js";
 import {videoPlayButtonHandler} from "./src/video-play-handler.js";
 import {buttonModalClickHandler} from "./src/modal-button-click-handler.js";
+import {bindSliderCounter} from "./src/slider-counter.js";
 
 document.addEventListener('DOMContentLoaded', function () {
     const requestButtons = document.querySelectorAll('.index-intro__primary-button, .lessons-price__button, .online-lessons__primary-button, .school-intro__button, .school-promo__button, .trial-class__button, .request-button, .book__button',);
@@ -110,6 +111,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 $(document).ready(function () {
+    bindSliderCounter($('.lessons-price__list'), '.lessons-price__slide-number');
+    bindSliderCounter($('.education-level__list'), '.education-level__slider-number');
 
     //Слайдер Лагерь > Локация
     $('.camp-location__slider').slick({
@@ -311,10 +314,6 @@ $(document).ready(function () {
             ],
         });
 
-        lessonList.on('afterChange', function(event, slick, currentSlide, nextSlide){
-            $('.slider-number__wrapper').text(currentSlide+1)
-        });
-
         // Слайдер "О Павле"
         $('.about-coach__list').slick({
             arrows: false,
@@ -395,9 +394,6 @@ $(document).ready(function () {
             centerMode: true,
         });
 
-        levelList.on('afterChange', function(event, slick, currentSlide, nextSlide){
-            $('.slider-number__wrapper').text(currentSlide+1)
-        });
     }
 });
 

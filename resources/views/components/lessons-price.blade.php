@@ -1,6 +1,6 @@
 <section class="lessons-price">
     <h2 class="lessons-price__title second-title" id="lessons">Стоимость занятий</h2>
-    <div class="lessons-price__slide-number slider-number"><span class="slider-number__wrapper">1</span>/6</div>
+    <div class="lessons-price__slide-number slider-number"><span class="slider-number__wrapper">1</span>/<span class="slider-number__total">{{ $prices->count() + 1 }}</span></div>
     <ul class="lessons-price__list">
         <li class="lessons-price__item lessons-price__item--dark">
             <h3 class="lessons-price__sub-title"><span class="lessons-price__sub-title-accent">Бесплатное</span><br> пробное занятие</h3>

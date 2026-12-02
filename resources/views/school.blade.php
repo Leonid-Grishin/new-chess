@@ -63,7 +63,7 @@
         <div class="education-level__wrapper">
             <h2 class="education-level__title second-title">Мы предлагаем следующие этапы обучения</h2>
             <p class="education-level__description">Мы выделили 6 основных этапов обучения в шахматах так, чтобы это было понятно ученикам и их родителям. Длительность обучения каждого этапа обучения зависит индивидуально от каждого ученика</p>
-            <div class="education-level__slider-number slider-number"><span class="slider-number__wrapper">1</span>/6</div>
+            <div class="education-level__slider-number slider-number"><span class="slider-number__wrapper">1</span>/<span class="slider-number__total">6</span></div>
             <ul class="education-level__list">
                 <li class="education-level__item education-level__item--base">
                     <h3 class="education-level__item-title">Изучение основ шахмат</h3>
