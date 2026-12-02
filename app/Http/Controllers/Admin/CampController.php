@@ -38,9 +38,9 @@ class CampController extends Controller
         $camp = Camp::firstOrFail();
         $prices = CampPrice::orderBy('order')->get();
         $priceIncludes = CampPriceInclude::orderBy('order')->get();
-        $educations = CampScheduleEducation::all();
-        $meals = CampScheduleMeal::all();
-        $activities = CampScheduleActivity::all();
+        $educations = CampScheduleEducation::orderBy('order')->orderBy('id')->get();
+        $meals = CampScheduleMeal::orderBy('order')->orderBy('id')->get();
+        $activities = CampScheduleActivity::orderBy('order')->orderBy('id')->get();
         $features = CampAboutFeature::orderBy('order', 'ASC')
             ->with('items')
             ->get();

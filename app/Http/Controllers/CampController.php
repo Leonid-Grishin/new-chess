@@ -33,9 +33,9 @@ class CampController extends Controller
                 $query->where('is_camp_achievement', 1);
             }])
             ->get();
-        $educations = CampScheduleEducation::all();
-        $meals = CampScheduleMeal::all();
-        $activities = CampScheduleActivity::all();
+        $educations = CampScheduleEducation::orderBy('order')->orderBy('id')->get();
+        $meals = CampScheduleMeal::orderBy('order')->orderBy('id')->get();
+        $activities = CampScheduleActivity::orderBy('order')->orderBy('id')->get();
         $features = CampAboutFeature::orderBy('order', 'ASC')
         ->with(['items' => function ($query) {
             $query->orderBy('order', 'ASC');
