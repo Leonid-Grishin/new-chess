@@ -1,4 +1,9 @@
 @extends('layouts.admin')
+@inject('formState', 'App\Services\AdminFormState')
+@php
+    $form = $formState->scope('admin.prices.update', $price);
+    $items = $form->rows('items', $price->items, ['title', 'sort_order']);
+@endphp
 
 @section('title', 'Редактировать цену')
 
@@ -52,7 +57,9 @@
                                     rows="2"
                                     class="form-control @error('title') is-invalid @enderror"
                                     placeholder="Например: Абонемент&#10;на 4 занятия"
-                            >{{ old('title', $price->title) }}</textarea>
+                                    required
+                                    maxlength="255"
+                            >{{ $form->old('title', $price->title) }}</textarea>
 
                             @error('title')
                             <span class="invalid-feedback">
@@ -69,7 +76,7 @@
                                     id="description"
                                     rows="3"
                                     class="form-control"
-                            >{{ old('description', $price->description) }}</textarea>
+                            >{{ $form->old('description', $price->description) }}</textarea>
                         </div>
 
                         <div class="form-group">
@@ -80,7 +87,8 @@
                                     name="price"
                                     id="price"
                                     class="form-control @error('price') is-invalid @enderror"
-                                    value="{{ old('price', $price->price) }}"
+                                    value="{{ $form->old('price', $price->price) }}"
+                                    maxlength="255"
                                     placeholder="Например: 4500 или по запросу"
                             >
 
@@ -101,19 +109,21 @@
                                     name="sort_order"
                                     id="sort_order"
                                     class="form-control"
-                                    value="{{ old('sort_order', $price->sort_order) }}"
+                                    value="{{ $form->old('sort_order', $price->sort_order) }}"
                                     min="0"
+                                    max="4294967295"
                             >
                         </div>
 
                         <div class="form-check">
+                            <input type="hidden" name="is_active" value="0">
                             <input
                                     type="checkbox"
                                     name="is_active"
                                     value="1"
                                     id="is_active"
                                     class="form-check-input"
-                                    {{ old('is_active', $price->is_active) ? 'checked' : '' }}
+                                    {{ $form->checked('is_active', $price->is_active) ? 'checked' : '' }}
                             >
 
                             <label class="form-check-label" for="is_active">
@@ -141,50 +151,13 @@
 
                     <div class="card-body">
                         <div id="price-items">
-                            @foreach($price->items as $index => $item)
-                                <div class="price-item border rounded p-3 mb-3">
-                                    <div class="form-row align-items-end">
-                                        <div class="col-md-9">
-                                            <label>Текст пункта</label>
-
-                                            <input
-                                                    type="text"
-                                                    name="items[{{ $index }}][title]"
-                                                    class="form-control"
-                                                    value="{{ old("items.$index.title", $item->title) }}"
-                                                    required
-                                            >
-                                        </div>
-
-                                        <div class="col-md-2">
-                                            <label>Порядок</label>
-
-                                            <input
-                                                    type="number"
-                                                    name="items[{{ $index }}][sort_order]"
-                                                    class="form-control"
-                                                    value="{{ old("items.$index.sort_order", $item->sort_order) }}"
-                                                    min="0"
-                                            >
-                                        </div>
-
-                                        <div class="col-md-1">
-                                            <button
-                                                    type="button"
-                                                    class="btn btn-danger remove-price-item"
-                                            >
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
+                            <x-admin-price-items :items="$items" />
                         </div>
 
                         <p
                                 id="empty-items-message"
                                 class="text-muted mb-0"
-                                style="{{ $price->items->count() ? 'display:none' : '' }}"
+                                style="{{ count($items) ? 'display:none' : '' }}"
                         >
                             Пункты пока не добавлены.
                         </p>
@@ -214,7 +187,7 @@
         const addButton = document.getElementById('add-price-item');
         const emptyMessage = document.getElementById('empty-items-message');
 
-        let itemIndex = {{ $price->items->count() }};
+        let itemIndex = {{ count($items) }};
 
         function updateEmptyMessage() {
           emptyMessage.style.display =
@@ -236,6 +209,7 @@
                                 name="items[${itemIndex}][title]"
                                 class="form-control"
                                 placeholder="Например: Обратная связь от тренера"
+                                maxlength="255"
                                 required
                             >
                         </div>
@@ -249,6 +223,7 @@
                                 class="form-control"
                                 value="${itemIndex}"
                                 min="0"
+                                max="4294967295"
                             >
                         </div>
 

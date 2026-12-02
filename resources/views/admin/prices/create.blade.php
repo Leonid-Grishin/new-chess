@@ -1,4 +1,9 @@
 @extends('layouts.admin')
+@inject('formState', 'App\Services\AdminFormState')
+@php
+    $form = $formState->scope('admin.prices.store');
+    $items = $form->rows('items', [['title' => '', 'sort_order' => 0]], ['title', 'sort_order']);
+@endphp
 
 @section('title', 'Добавить цену')
 
@@ -47,7 +52,8 @@
                                     rows="2"
                                     class="form-control"
                                     required
-                            >{{ old('title') }}</textarea>
+                                    maxlength="255"
+                            >{{ $form->old('title') }}</textarea>
                         </div>
 
                         <div class="form-group">
@@ -58,7 +64,7 @@
                                     id="description"
                                     rows="3"
                                     class="form-control"
-                            >{{ old('description') }}</textarea>
+                            >{{ $form->old('description') }}</textarea>
                         </div>
 
                         <div class="form-group">
@@ -69,7 +75,8 @@
                                     name="price"
                                     id="price"
                                     class="form-control"
-                                    value="{{ old('price') }}"
+                                    value="{{ $form->old('price') }}"
+                                    maxlength="255"
                                     placeholder="1200 или по запросу"
                             >
                         </div>
@@ -84,19 +91,21 @@
                                     name="sort_order"
                                     id="sort_order"
                                     class="form-control"
-                                    value="{{ old('sort_order', 0) }}"
+                                    value="{{ $form->old('sort_order', 0) }}"
                                     min="0"
+                                    max="4294967295"
                             >
                         </div>
 
                         <div class="form-check mb-4">
+                            <input type="hidden" name="is_active" value="0">
                             <input
                                     type="checkbox"
                                     name="is_active"
                                     value="1"
                                     id="is_active"
                                     class="form-check-input"
-                                    {{ old('is_active', true) ? 'checked' : '' }}
+                                    {{ $form->checked('is_active', true) ? 'checked' : '' }}
                             >
 
                             <label class="form-check-label" for="is_active">
@@ -115,41 +124,7 @@
 
                     <div class="card-body">
                         <div id="price-items">
-                            <div class="price-item border rounded p-3 mb-3">
-                                <div class="form-row align-items-end">
-                                    <div class="col-md-9">
-                                        <label>Пункт</label>
-
-                                        <input
-                                                type="text"
-                                                name="items[0][title]"
-                                                class="form-control"
-                                                placeholder="Например: Обратная связь от тренера"
-                                        >
-                                    </div>
-
-                                    <div class="col-md-2">
-                                        <label>Порядок</label>
-
-                                        <input
-                                                type="number"
-                                                name="items[0][sort_order]"
-                                                class="form-control"
-                                                value="0"
-                                                min="0"
-                                        >
-                                    </div>
-
-                                    <div class="col-md-1">
-                                        <button
-                                                type="button"
-                                                class="btn btn-danger remove-item"
-                                        >
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
+                            <x-admin-price-items :items="$items" />
                         </div>
 
                         <button
@@ -183,7 +158,7 @@
         const container = document.getElementById('price-items');
         const addButton = document.getElementById('add-item');
 
-        let index = 1;
+        let index = {{ count($items) }};
 
         addButton.addEventListener('click', function () {
           const item = document.createElement('div');
@@ -200,6 +175,7 @@
                                 name="items[${index}][title]"
                                 class="form-control"
                                 placeholder="Преимущество"
+                                maxlength="255"
                                 required
                             >
                         </div>
@@ -213,13 +189,14 @@
                                 class="form-control"
                                 value="${index}"
                                 min="0"
+                                max="4294967295"
                             >
                         </div>
 
                         <div class="col-md-1">
                             <button
                                 type="button"
-                                class="btn btn-danger remove-item"
+                                class="btn btn-danger remove-price-item"
                             >
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -232,7 +209,7 @@
         });
 
         container.addEventListener('click', function (event) {
-          const button = event.target.closest('.remove-item');
+          const button = event.target.closest('.remove-price-item');
 
           if (!button) {
             return;

@@ -57,7 +57,7 @@ class AdminFormState
         return $input === null ? (bool) $record->{$field} : $this->boolean($input[$field] ?? null);
     }
 
-    public function rows(string $field, iterable $default): array
+    public function rows(string $field, iterable $default, array $fields = ['id', 'text', 'sort_order']): array
     {
         $input = $this->active() ? $this->request->session()->getOldInput($field, []) : $default;
         $rows = [];
@@ -66,14 +66,14 @@ class AdminFormState
         }
         foreach ($input as $row) {
             if ($row instanceof Model) {
-                $row = $row->only(['id', 'text', 'sort_order']);
+                $row = $row->only($fields);
             }
             if (is_array($row)) {
-                $rows[] = [
-                    'id' => $this->text($row['id'] ?? null),
-                    'text' => $this->text($row['text'] ?? null),
-                    'sort_order' => $this->text($row['sort_order'] ?? 0),
-                ];
+                $values = [];
+                foreach ($fields as $column) {
+                    $values[$column] = $this->text($row[$column] ?? ($column === 'sort_order' ? 0 : null));
+                }
+                $rows[] = $values;
             }
         }
         return $rows;
