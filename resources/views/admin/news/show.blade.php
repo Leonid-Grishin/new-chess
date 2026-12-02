@@ -24,7 +24,11 @@
                 <img class="col-md-4 mx-auto" src="{{ asset($new->image) }}" alt="">
             </div>
             <p class="col-md-4 mt-3 mx-auto text-center">Дата: {{ $new->date }}</p>
-            <a class="d-block col-md-4 mx-auto text-center" href="{{ $new->link }}">{{ $new->link }}</a>
+            @if($newsLink = $new->linkUrl())
+                <a class="d-block col-md-4 mx-auto text-center" href="{{ $newsLink }}">{{ $newsLink }}</a>
+            @else
+                <p class="col-md-4 mx-auto text-center">{{ $new->link }}</p>
+            @endif
             <!-- /.row -->
         </div><!-- /.container-fluid -->
     </section>

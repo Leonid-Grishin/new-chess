@@ -130,8 +130,9 @@
                 соревнований, рассказываем о результатах выступлений команды и делимся историями о школе.</p>
             <ul class="index-news__list">
                 @foreach ($news as $new)
+                    @php($newsLink = $new->linkUrl())
                     <li class="index-news__item">
-                        <a class="index-news__link index-news__link--{{ \App\Src\Functions::getSocialClass($new->link) }}" href="{{ $new->link }} " target="_blank">
+                        <a class="index-news__link index-news__link--{{ $newsLink ? \App\Src\Functions::getSocialClass($newsLink) : '' }}" @if($newsLink) href="{{ $newsLink }}" target="_blank" rel="noopener noreferrer" @endif>
                             <h3 class="index-news__item-title">{{ $new->title }}</h3>
 {{--                            <time class="index-news__item-date" datetime="{{ $new->date }} 10:00"> {{ \App\Src\Functions::formatDateSocial($new->date) }}</time>--}}
                             <picture class="index-news__item-picture">

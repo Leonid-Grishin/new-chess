@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\News;
+use App\Services\AdminFormState;
 use App\Services\NewsImageStorage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,22 +98,26 @@ class NewsController extends Controller
 
     private function validatedData(Request $request, bool $imageRequired): array
     {
+        AdminFormState::remember($request);
         return $request->validate([
-            'date' => ['required', 'date'],
-            'title' => ['required'],
-            'link' => ['required'],
+            'date' => ['bail', 'required', 'string', 'date_format:Y-m-d', 'after_or_equal:1000-01-01', 'before_or_equal:9999-12-31'],
+            'title' => ['bail', 'required', 'string', 'max:255'],
+            'link' => ['bail', 'required', 'string', 'max:90', 'url:http,https'],
             'image' => ['bail', $imageRequired ? 'required' : 'nullable', 'image', 'mimes:jpg', 'extensions:jpg', 'max:5120'],
         ], [
-            'date.required' => 'Укажите Дату',
-            'date.date' => 'Не верный формат даты',
-            'title.required' => 'Укажите Заголовок',
-            'link.required' => 'Укажите Ссылку',
+            'required' => 'Заполните поле «:attribute».',
+            'string' => 'Поле «:attribute» должно быть текстом.',
+            'max' => ['string' => 'Поле «:attribute» должно содержать не более :max символов.'],
+            'date.date_format' => 'Укажите корректную дату в формате ГГГГ-ММ-ДД.',
+            'date.after_or_equal' => 'Укажите дату от 01.01.1000 до 31.12.9999.',
+            'date.before_or_equal' => 'Укажите дату от 01.01.1000 до 31.12.9999.',
+            'link.url' => 'Укажите корректную ссылку, начинающуюся с http:// или https://.',
             'image.required' => 'Добавьте Изображение',
             'image.image' => 'Изображение должно быть фотографией JPG.',
             'image.mimes' => 'Изображение должно быть в формате JPG (.jpg).',
             'image.extensions' => 'Изображение должно иметь расширение .jpg.',
             'image.max' => 'Изображение не должно превышать 5 МБ.',
-        ]);
+        ], ['date' => 'Дата', 'title' => 'Заголовок', 'link' => 'Ссылка']);
     }
 
     private function saveWithImage(Request $request, array $data, callable $save, ?string $oldImage = null): RedirectResponse

@@ -1,4 +1,6 @@
 @extends('layouts.admin')
+@inject('formState', 'App\Services\AdminFormState')
+@php($form = $formState->scope('admin.news.store'))
 @section('title', 'Добавление новости')
 
 @section('breadcrumbs')
@@ -9,6 +11,9 @@
 @endsection
 
 @section('content')
+    @if($form->active())
+        <p class="text-muted mx-3">Введённые значения восстановлены. Изображение нужно выбрать заново.</p>
+    @endif
     <section class="content-header">
         <div class="container-fluid">
             <div class="mb-2">
@@ -23,21 +28,21 @@
             <div class="card-body">
                 <div class="form-group">
                     <label for="inputDate">Дата</label>
-                    <input type="date" class="form-control @error('date') is-invalid @enderror" id="inputDate" name="date" value="{{ old('date') }}">
+                    <input type="date" class="form-control @error('date') is-invalid @enderror" id="inputDate" name="date" value="{{ $form->old('date') }}" min="1000-01-01" max="9999-12-31" required>
                     @error('date')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group">
                     <label for="inputTitle">Заголовок</label>
-                    <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" id="inputTitle" placeholder="Заголовок" value="{{ old('title') }}">
+                    <input type="text" class="form-control @error('title') is-invalid @enderror" name="title" id="inputTitle" placeholder="Заголовок" value="{{ $form->old('title') }}" maxlength="255" required>
                     @error('title')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="form-group">
                     <label for="inputLink">Ссылка</label>
-                    <input type="text" class="form-control @error('link') is-invalid @enderror" id="inputLink" name="link" placeholder="Ссылка" value="{{ old('link') }}">
+                    <input type="url" class="form-control @error('link') is-invalid @enderror" id="inputLink" name="link" placeholder="https://vk.com/..." value="{{ $form->old('link') }}" maxlength="90" required>
                     @error('link')
                     <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
