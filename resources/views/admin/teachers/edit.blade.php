@@ -74,6 +74,15 @@
                 </label>
 
                 <div class="form-group">
+                    <label for="inputCampOrder">Порядок для лагеря</label>
+                    <input type="number" class="form-control @error('camp_order') is-invalid @enderror" id="inputCampOrder" name="camp_order" value="{{ $form->old('camp_order', $teacher->camp_order) }}" min="-2147483648" max="2147483647" aria-describedby="campOrderHelp">
+                    <small id="campOrderHelp" class="form-text text-muted">Меньшее число — выше в списке. Оставьте пустым, чтобы использовать общий порядок сортировки.</small>
+                    @error('camp_order')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="form-group">
                     <img id="uploadedCampImage" class="mt-4 mb-3 mr-3" src="{{ asset($teacher->camp_image ?: 'images/admin/news-no-image.jpg') }}" alt="{{ $teacher->name }}" width="240">
                     <div class="mb-2"><b>Изображение для страницы Лагерь, 740х400 JPG (.jpg), до 5 МБ</b></div>
                     <div class="custom-file">

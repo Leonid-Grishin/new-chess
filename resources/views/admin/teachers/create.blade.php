@@ -72,6 +72,15 @@
                     <span class="d-block ml-3 d-flex flex-wrap align-items-center">Если ведет летний лагерь отметить <span class="text-info ml-3">Галочка - Да</span></span>
                 </label>
 
+                <div class="form-group">
+                    <label for="inputCampOrder">Порядок для лагеря</label>
+                    <input type="number" class="form-control @error('camp_order') is-invalid @enderror" id="inputCampOrder" name="camp_order" value="{{ $form->old('camp_order') }}" min="-2147483648" max="2147483647" aria-describedby="campOrderHelp">
+                    <small id="campOrderHelp" class="form-text text-muted">Меньшее число — выше в списке. Оставьте пустым, чтобы использовать общий порядок сортировки.</small>
+                    @error('camp_order')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
 
 
 

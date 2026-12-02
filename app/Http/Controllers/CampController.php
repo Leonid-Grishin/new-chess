@@ -28,7 +28,8 @@ class CampController extends Controller
         $prices = CampPrice::orderBy('order')->get();
         $priceIncludes = CampPriceInclude::orderBy('order')->get();
         $teachers = Teacher::where('is_camp_teacher', 1)
-        ->orderBy('order', 'ASC')
+            ->orderByRaw('COALESCE(`camp_order`, `order`) ASC')
+            ->orderBy('id')
             ->with(['achievements' => function ($query) {
                 $query->where('is_camp_achievement', 1);
             }])
