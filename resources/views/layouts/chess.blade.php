@@ -63,7 +63,7 @@
                     <a class="navigation__menu-link" href="{{ route('school') }}"><span>Школа</span></a>
                 </li>
                 <li class="navigation__menu-item">
-                    <a class="navigation__menu-link" href="{{ route('index') }}#coach "><span>Тренера</span></a>
+                    <a class="navigation__menu-link" href="{{ route('index') }}#coach"><span>Тренера</span></a>
                 </li>
                 <li class="navigation__menu-item">
                     <a class="navigation__menu-link" href="{{ route('index') }}#students-rating "><span>Рейтинг</span></a>
@@ -166,7 +166,7 @@
                 <a class="footer__menu-link" href="{{ route('school') }}">Школа</a>
             </li>
             <li class="footer__menu-item">
-                <a class="footer__menu-link" href="#coach">Тренера</a>
+                <a class="footer__menu-link" href="{{ route('index') }}#coach">Тренера</a>
             </li>
             <li class="footer__menu-item">
                 <a class="footer__menu-link" href="{{ route('index') }}#students-rating">Рейтинг</a>
