@@ -31,7 +31,7 @@
                         @if($student->rating_classic_change_class === 'up')
                             (Вырос на {{ $student->rating_classic_change }} пунктов)
                         @elseif($student->rating_classic_change_class === 'down')
-                            (Уменьшился на {{ $student->rating_classic_change }} пунктов)
+                            (Уменьшился на {{ abs($student->rating_classic_change ?? 0) }} пунктов)
                         @else
                             (Не изменился)
                         @endif
@@ -44,7 +44,7 @@
                         @if($student->rating_rapid_change_class === 'up')
                             (Вырос на {{ $student->rating_rapid_change }} пунктов)
                         @elseif($student->rating_rapid_change_class === 'down')
-                            (Уменьшился {{ $student->rating_rapid_change }} пунктов)
+                            (Уменьшился на {{ abs($student->rating_rapid_change ?? 0) }} пунктов)
                         @else
                             (Не изменился)
                         @endif
@@ -57,7 +57,7 @@
                         @if($student->rating_blitz_change_class === 'up')
                             (Вырос на {{ $student->rating_blitz_change }} пунктов)
                         @elseif($student->rating_blitz_change_class === 'down')
-                            (Уменьшился на {{ $student->rating_blitz_change }} пунктов)
+                            (Уменьшился на {{ abs($student->rating_blitz_change ?? 0) }} пунктов)
                         @else
                             (Не изменился)
                         @endif
