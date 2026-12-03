@@ -7,45 +7,63 @@ use Illuminate\Support\Facades\Log;
 
 class MaxMessenger
 {
-    protected string $token;
+    protected ?string $token;
     protected string $baseUrl;
-    protected ?string $chatId;
+    protected ?string $groupChatId;
     protected ?string $userId;
 
     public function __construct()
     {
-        $this->token   = config('services.max.token');
+        $this->token = config('services.max.token');
         $this->baseUrl = rtrim(config('services.max.base_url'), '/');
-        $this->chatId  = config('services.max.chat_id'); // на будущее
-        $this->userId  = config('services.max.user_id'); // используем сейчас
+        $this->groupChatId = config('services.max.group_chat_id');
+        $this->userId = config('services.max.user_id');
     }
 
     public function sendMessage(string $text): bool
     {
-        try {
-            // ДЛЯ ЛИЧНОГО ЧАТА: отправляем по user_id
-            $url = $this->baseUrl . '/messages?user_id=' . $this->userId;
+        if (blank($this->token)) {
+            return false;
+        }
 
+        $delivered = false;
+        foreach (['user_id' => $this->userId, 'chat_id' => $this->groupChatId] as $destination => $id) {
+            if (blank($id)) {
+                continue;
+            }
+
+            if ($this->sendTo($destination, $id, $text)) {
+                $delivered = true;
+            }
+        }
+
+        return $delivered;
+    }
+
+    private function sendTo(string $destination, string $id, string $text): bool
+    {
+        try {
             $response = Http::withoutVerifying()
                 ->withHeaders([
                     'Authorization' => $this->token,
-                    'Content-Type'  => 'application/json',
                 ])
-                ->post($url, [
-                    'text' => $text,
-                ]);
+                ->withQueryParameters([$destination => $id])
+                ->post($this->baseUrl . '/messages', ['text' => $text]);
 
             if (! $response->successful()) {
                 Log::error('MAX API error', [
+                    'destination' => $destination,
                     'status' => $response->status(),
-                    'body'   => $response->body(),
                 ]);
                 return false;
             }
 
             return true;
         } catch (\Throwable $e) {
-            Log::error('MAX API exception: ' . $e->getMessage());
+            Log::error('MAX API exception', [
+                'destination' => $destination,
+                'exception_class' => $e::class,
+            ]);
             return false;
         }
     }
