@@ -107,26 +107,44 @@
   }
 }
 
-.request-form__policy-control-input[type="checkbox"]:checked + .request-form__policy-control-checkbox {
-  background-image: url("https://a5chess.ru/images/icons/checkbox-checked-icon.svg");
-  background-repeat: no-repeat;
-  background-position: center;
+.request-form__policy-control-input:checked + .request-form__policy-control-checkbox {
+  opacity: 1;
+
+  &::after {
+    visibility: visible;
+  }
+}
+
+.request-form__policy-control-input:focus-visible + .request-form__policy-control-checkbox {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  opacity: 1;
 }
 
 .request-form__policy-control-checkbox {
   position: absolute;
   top: 0;
   left: 0;
-  content: "";
   display: block;
   box-sizing: border-box;
   width: 20px;
   height: 20px;
-  background-color: inherit;
-  background-image: url("https://a5chess.ru/images/icons/checkbox-icon.svg");
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.3;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: variables.$color-basic;
+  opacity: 0.5;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 3px auto auto 6px;
+    width: 5px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    visibility: hidden;
+  }
 
   @media (min-width: variables.$desktop-width) {
     top: 5px;
@@ -167,10 +185,6 @@
   }
 
   .request-form__policy-control-checkbox {
-    background-image: url("https://a5chess.ru/images/icons/checkbox-white-icon.svg");
-  }
-
-  .request-form__policy-control-input[type="checkbox"]:checked + .request-form__policy-control-checkbox {
-    background-image: url("https://a5chess.ru/images/icons/checkbox-checked-white-icon.svg");
+    color: variables.$background-color-second;
   }
 }

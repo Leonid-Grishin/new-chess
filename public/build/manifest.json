@@ -23,6 +23,38 @@
     "file": "assets/montserrat-semi-bold-600-DrfbmBBD.woff2",
     "src": "public/fonts/montserrat/montserrat-semi-bold-600.woff2"
   },
+  "public/images/about-man.png": {
+    "file": "assets/about-man-CKhU316C.png",
+    "src": "public/images/about-man.png"
+  },
+  "public/images/about-man.webp": {
+    "file": "assets/about-man-BkkBsRG0.webp",
+    "src": "public/images/about-man.webp"
+  },
+  "public/images/button-arrow-right.svg": {
+    "file": "assets/button-arrow-right-_5SVqDKd.svg",
+    "src": "public/images/button-arrow-right.svg"
+  },
+  "public/images/camp/camp-request-girl.png": {
+    "file": "assets/camp-request-girl-fAub77z1.png",
+    "src": "public/images/camp/camp-request-girl.png"
+  },
+  "public/images/camp/camp-request-girl.webp": {
+    "file": "assets/camp-request-girl-BZ7e4vln.webp",
+    "src": "public/images/camp/camp-request-girl.webp"
+  },
+  "public/images/camp/camp-request-sheet.png": {
+    "file": "assets/camp-request-sheet-BemVLpsU.png",
+    "src": "public/images/camp/camp-request-sheet.png"
+  },
+  "public/images/camp/camp-request-sheet.webp": {
+    "file": "assets/camp-request-sheet-BBpm2aL2.webp",
+    "src": "public/images/camp/camp-request-sheet.webp"
+  },
+  "public/images/camp/camp-star.png": {
+    "file": "assets/camp-star-W7hk0hWi.png",
+    "src": "public/images/camp/camp-star.png"
+  },
   "public/images/camp/check-green.svg": {
     "file": "assets/check-green-CuvUAFqL.svg",
     "src": "public/images/camp/check-green.svg"
@@ -35,6 +67,290 @@
     "file": "assets/woman-in-chair-CkvaUxMg.png",
     "src": "public/images/camp/woman-in-chair.png"
   },
+  "public/images/error-main-image-mobile.png": {
+    "file": "assets/error-main-image-mobile-bnYpHMB_.png",
+    "src": "public/images/error-main-image-mobile.png"
+  },
+  "public/images/error-main-image-mobile.webp": {
+    "file": "assets/error-main-image-mobile-BFFqq5be.webp",
+    "src": "public/images/error-main-image-mobile.webp"
+  },
+  "public/images/error-main-image.png": {
+    "file": "assets/error-main-image-DMFbOkmw.png",
+    "src": "public/images/error-main-image.png"
+  },
+  "public/images/error-main-image.webp": {
+    "file": "assets/error-main-image-CoZ2yOXE.webp",
+    "src": "public/images/error-main-image.webp"
+  },
+  "public/images/girl-request-desktop.png": {
+    "file": "assets/girl-request-desktop-CiwHmopS.png",
+    "src": "public/images/girl-request-desktop.png"
+  },
+  "public/images/girl-request-desktop.webp": {
+    "file": "assets/girl-request-desktop-CZcSjrgU.webp",
+    "src": "public/images/girl-request-desktop.webp"
+  },
+  "public/images/girl-request-tablet.png": {
+    "file": "assets/girl-request-tablet-D4oiUv9x.png",
+    "src": "public/images/girl-request-tablet.png"
+  },
+  "public/images/girl-request-tablet.webp": {
+    "file": "assets/girl-request-tablet-DeFCS9Tu.webp",
+    "src": "public/images/girl-request-tablet.webp"
+  },
+  "public/images/icons/header-phone-button-icon.svg": {
+    "file": "assets/header-phone-button-icon-C6yKyNja.svg",
+    "src": "public/images/icons/header-phone-button-icon.svg"
+  },
+  "public/images/icons/list-type-green-icon.svg": {
+    "file": "assets/list-type-green-icon-CKf9-cIX.svg",
+    "src": "public/images/icons/list-type-green-icon.svg"
+  },
+  "public/images/icons/list-type-icon.svg": {
+    "file": "assets/list-type-icon-k3liHnqO.svg",
+    "src": "public/images/icons/list-type-icon.svg"
+  },
+  "public/images/icons/popup-frown-icon.svg": {
+    "file": "assets/popup-frown-icon-CbwFVrsz.svg",
+    "src": "public/images/icons/popup-frown-icon.svg"
+  },
+  "public/images/icons/popup-smile-icon.svg": {
+    "file": "assets/popup-smile-icon-DyndIUzZ.svg",
+    "src": "public/images/icons/popup-smile-icon.svg"
+  },
+  "public/images/index-intro-big.png": {
+    "file": "assets/index-intro-big-zlzbpgEG.png",
+    "src": "public/images/index-intro-big.png"
+  },
+  "public/images/index-intro-big.webp": {
+    "file": "assets/index-intro-big-D6pgbRpz.webp",
+    "src": "public/images/index-intro-big.webp"
+  },
+  "public/images/index-intro-desktop.png": {
+    "file": "assets/index-intro-desktop-BRXUkOa5.png",
+    "src": "public/images/index-intro-desktop.png"
+  },
+  "public/images/index-intro-desktop.webp": {
+    "file": "assets/index-intro-desktop-C0PPpTo-.webp",
+    "src": "public/images/index-intro-desktop.webp"
+  },
+  "public/images/index-intro-mobile.png": {
+    "file": "assets/index-intro-mobile-CqDHblzv.png",
+    "src": "public/images/index-intro-mobile.png"
+  },
+  "public/images/index-intro-mobile.webp": {
+    "file": "assets/index-intro-mobile-DOiuURK2.webp",
+    "src": "public/images/index-intro-mobile.webp"
+  },
+  "public/images/index-intro-tablet.png": {
+    "file": "assets/index-intro-tablet-BzU4EEjC.png",
+    "src": "public/images/index-intro-tablet.png"
+  },
+  "public/images/index-intro-tablet.webp": {
+    "file": "assets/index-intro-tablet-BRR1NOf_.webp",
+    "src": "public/images/index-intro-tablet.webp"
+  },
+  "public/images/news-telegram-icon.svg": {
+    "file": "assets/news-telegram-icon-BCOsVDW1.svg",
+    "src": "public/images/news-telegram-icon.svg"
+  },
+  "public/images/news-vk-icon.svg": {
+    "file": "assets/news-vk-icon-BGIG9YjU.svg",
+    "src": "public/images/news-vk-icon.svg"
+  },
+  "public/images/school/chess-desk-desktop-icon.jpg": {
+    "file": "assets/chess-desk-desktop-icon-BY3N9kWx.jpg",
+    "src": "public/images/school/chess-desk-desktop-icon.jpg"
+  },
+  "public/images/school/chess-desk-desktop-icon.webp": {
+    "file": "assets/chess-desk-desktop-icon-C8KfV9ae.webp",
+    "src": "public/images/school/chess-desk-desktop-icon.webp"
+  },
+  "public/images/school/chess-desk-mobile-icon.jpg": {
+    "file": "assets/chess-desk-mobile-icon-B3YAU-wS.jpg",
+    "src": "public/images/school/chess-desk-mobile-icon.jpg"
+  },
+  "public/images/school/chess-desk-mobile-icon.webp": {
+    "file": "assets/chess-desk-mobile-icon-DB2q7FzN.webp",
+    "src": "public/images/school/chess-desk-mobile-icon.webp"
+  },
+  "public/images/school/chess-desk-tablet-icon.webp": {
+    "file": "assets/chess-desk-tablet-icon-Cz1TIZMA.webp",
+    "src": "public/images/school/chess-desk-tablet-icon.webp"
+  },
+  "public/images/school/chess-knight-desktop-icon.jpg": {
+    "file": "assets/chess-knight-desktop-icon-DIGg4j3X.jpg",
+    "src": "public/images/school/chess-knight-desktop-icon.jpg"
+  },
+  "public/images/school/chess-knight-desktop-icon.webp": {
+    "file": "assets/chess-knight-desktop-icon-DbHuYwHq.webp",
+    "src": "public/images/school/chess-knight-desktop-icon.webp"
+  },
+  "public/images/school/chess-knight-mobile-icon.jpg": {
+    "file": "assets/chess-knight-mobile-icon-BF_zR-v7.jpg",
+    "src": "public/images/school/chess-knight-mobile-icon.jpg"
+  },
+  "public/images/school/chess-knight-mobile-icon.webp": {
+    "file": "assets/chess-knight-mobile-icon-3AOxbaNA.webp",
+    "src": "public/images/school/chess-knight-mobile-icon.webp"
+  },
+  "public/images/school/chess-knight-tablet-icon.jpg": {
+    "file": "assets/chess-knight-tablet-icon-1p2C_6uR.jpg",
+    "src": "public/images/school/chess-knight-tablet-icon.jpg"
+  },
+  "public/images/school/chess-knight-tablet-icon.webp": {
+    "file": "assets/chess-knight-tablet-icon-Cjk7RgTs.webp",
+    "src": "public/images/school/chess-knight-tablet-icon.webp"
+  },
+  "public/images/school/chess-principles-big.png": {
+    "file": "assets/chess-principles-big-j-15YYVY.png",
+    "src": "public/images/school/chess-principles-big.png"
+  },
+  "public/images/school/chess-principles-desktop.png": {
+    "file": "assets/chess-principles-desktop-3KPZR254.png",
+    "src": "public/images/school/chess-principles-desktop.png"
+  },
+  "public/images/school/chess-queen-desktop-icon.jpg": {
+    "file": "assets/chess-queen-desktop-icon-XLNFSd3C.jpg",
+    "src": "public/images/school/chess-queen-desktop-icon.jpg"
+  },
+  "public/images/school/chess-queen-desktop-icon.webp": {
+    "file": "assets/chess-queen-desktop-icon-svqGr8CG.webp",
+    "src": "public/images/school/chess-queen-desktop-icon.webp"
+  },
+  "public/images/school/chess-queen-mobile-icon.jpg": {
+    "file": "assets/chess-queen-mobile-icon-BmX5t75V.jpg",
+    "src": "public/images/school/chess-queen-mobile-icon.jpg"
+  },
+  "public/images/school/chess-queen-mobile-icon.webp": {
+    "file": "assets/chess-queen-mobile-icon-DDdsV05o.webp",
+    "src": "public/images/school/chess-queen-mobile-icon.webp"
+  },
+  "public/images/school/chess-queen-tablet-icon.jpg": {
+    "file": "assets/chess-queen-tablet-icon-mWRUGqfG.jpg",
+    "src": "public/images/school/chess-queen-tablet-icon.jpg"
+  },
+  "public/images/school/chess-queen-tablet-icon.webp": {
+    "file": "assets/chess-queen-tablet-icon-DTrgBGPe.webp",
+    "src": "public/images/school/chess-queen-tablet-icon.webp"
+  },
+  "public/images/school/community-mobile-icon.png": {
+    "file": "assets/community-mobile-icon-BaaSBBgg.png",
+    "src": "public/images/school/community-mobile-icon.png"
+  },
+  "public/images/school/community-mobile-icon.webp": {
+    "file": "assets/community-mobile-icon-BRtAVGZ2.webp",
+    "src": "public/images/school/community-mobile-icon.webp"
+  },
+  "public/images/school/feedback-mobile-icon.png": {
+    "file": "assets/feedback-mobile-icon-C670hqWG.png",
+    "src": "public/images/school/feedback-mobile-icon.png"
+  },
+  "public/images/school/feedback-mobile-icon.webp": {
+    "file": "assets/feedback-mobile-icon-CPgBuJBf.webp",
+    "src": "public/images/school/feedback-mobile-icon.webp"
+  },
+  "public/images/school/level-desk-icon.png": {
+    "file": "assets/level-desk-icon-DDjufxLj.png",
+    "src": "public/images/school/level-desk-icon.png"
+  },
+  "public/images/school/level-desk-icon.webp": {
+    "file": "assets/level-desk-icon-BXYFsNVt.webp",
+    "src": "public/images/school/level-desk-icon.webp"
+  },
+  "public/images/school/level-grade-icon.png": {
+    "file": "assets/level-grade-icon-By8JDjCb.png",
+    "src": "public/images/school/level-grade-icon.png"
+  },
+  "public/images/school/level-grade-icon.webp": {
+    "file": "assets/level-grade-icon-BXiiwanO.webp",
+    "src": "public/images/school/level-grade-icon.webp"
+  },
+  "public/images/school/level-knight-icon.png": {
+    "file": "assets/level-knight-icon-blPMqo80.png",
+    "src": "public/images/school/level-knight-icon.png"
+  },
+  "public/images/school/level-knight-icon.webp": {
+    "file": "assets/level-knight-icon-B6s0YqBg.webp",
+    "src": "public/images/school/level-knight-icon.webp"
+  },
+  "public/images/school/level-pawn-icon.png": {
+    "file": "assets/level-pawn-icon-Du-OKDXk.png",
+    "src": "public/images/school/level-pawn-icon.png"
+  },
+  "public/images/school/level-pawn-icon.webp": {
+    "file": "assets/level-pawn-icon-CBOLZpUw.webp",
+    "src": "public/images/school/level-pawn-icon.webp"
+  },
+  "public/images/school/level-queen-icon.png": {
+    "file": "assets/level-queen-icon-DF5crnFd.png",
+    "src": "public/images/school/level-queen-icon.png"
+  },
+  "public/images/school/level-queen-icon.webp": {
+    "file": "assets/level-queen-icon-D-15u-TO.webp",
+    "src": "public/images/school/level-queen-icon.webp"
+  },
+  "public/images/school/level-rook-icon.png": {
+    "file": "assets/level-rook-icon-VNfYSC49.png",
+    "src": "public/images/school/level-rook-icon.png"
+  },
+  "public/images/school/level-rook-icon.webp": {
+    "file": "assets/level-rook-icon-SlrgyhVq.webp",
+    "src": "public/images/school/level-rook-icon.webp"
+  },
+  "public/images/school/progress-mobile-icon.png": {
+    "file": "assets/progress-mobile-icon-Bp2KGS_X.png",
+    "src": "public/images/school/progress-mobile-icon.png"
+  },
+  "public/images/school/progress-mobile-icon.webp": {
+    "file": "assets/progress-mobile-icon-BkpA7GwJ.webp",
+    "src": "public/images/school/progress-mobile-icon.webp"
+  },
+  "public/images/school/school-request.png": {
+    "file": "assets/school-request-DdHXDPdK.png",
+    "src": "public/images/school/school-request.png"
+  },
+  "public/images/school/school-request.webp": {
+    "file": "assets/school-request-ksSLrdJt.webp",
+    "src": "public/images/school/school-request.webp"
+  },
+  "public/images/school/school-superman-big.png": {
+    "file": "assets/school-superman-big-C0O9IHPF.png",
+    "src": "public/images/school/school-superman-big.png"
+  },
+  "public/images/school/school-superman-big.webp": {
+    "file": "assets/school-superman-big-DfiKZX6P.webp",
+    "src": "public/images/school/school-superman-big.webp"
+  },
+  "public/images/school/school-superman-desktop.png": {
+    "file": "assets/school-superman-desktop-BTJugGr2.png",
+    "src": "public/images/school/school-superman-desktop.png"
+  },
+  "public/images/school/school-superman-desktop.webp": {
+    "file": "assets/school-superman-desktop--OEOuT1g.webp",
+    "src": "public/images/school/school-superman-desktop.webp"
+  },
+  "public/images/school/school-superman-tablet.png": {
+    "file": "assets/school-superman-tablet-Dc5Cbbhr.png",
+    "src": "public/images/school/school-superman-tablet.png"
+  },
+  "public/images/school/school-superman-tablet.webp": {
+    "file": "assets/school-superman-tablet-mn19Swlz.webp",
+    "src": "public/images/school/school-superman-tablet.webp"
+  },
+  "public/images/school/support-mobile-icon.png": {
+    "file": "assets/support-mobile-icon-DP-Cql-N.png",
+    "src": "public/images/school/support-mobile-icon.png"
+  },
+  "public/images/school/support-mobile-icon.webp": {
+    "file": "assets/support-mobile-icon-CtEoSGPu.webp",
+    "src": "public/images/school/support-mobile-icon.webp"
+  },
+  "public/images/video-button-icon.svg": {
+    "file": "assets/video-button-icon-lsFs012u.svg",
+    "src": "public/images/video-button-icon.svg"
+  },
   "resources/js/main.js": {
     "file": "assets/main-CvawWl8l.js",
     "name": "main",
@@ -42,7 +358,7 @@
     "isEntry": true
   },
   "resources/sass/page-styles/main-styles.scss": {
-    "file": "assets/main-styles-B7bgBG_v.css",
+    "file": "assets/main-styles-D7lB43xC.css",
     "src": "resources/sass/page-styles/main-styles.scss",
     "isEntry": true
   }

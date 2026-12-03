@@ -250,8 +250,8 @@
 
   &--red {
     background-color: #ffeded;
-    background-image: url("https://a5chess.ru/images/school/support-mobile-icon.png");
-    background-image: -webkit-image-set(url("https://a5chess.ru/images/school/support-mobile-icon.webp") 1x);
+    background-image: url("/public/images/school/support-mobile-icon.png");
+    background-image: -webkit-image-set(url("/public/images/school/support-mobile-icon.webp") 1x);
     background-repeat: no-repeat;
     background-position: top 25px center;
 
@@ -262,8 +262,8 @@
 
   &--yellow {
     background-color: #fffced;
-    background-image: url("https://a5chess.ru/images/school/community-mobile-icon.png");
-    background-image: -webkit-image-set(url("https://a5chess.ru/images/school/community-mobile-icon.webp") 1x);
+    background-image: url("/public/images/school/community-mobile-icon.png");
+    background-image: -webkit-image-set(url("/public/images/school/community-mobile-icon.webp") 1x);
     background-repeat: no-repeat;
     background-position: top 25px center;
 
@@ -274,8 +274,8 @@
 
   &--green {
     background-color: #edfff1;
-    background-image: url("https://a5chess.ru/images/school/progress-mobile-icon.png");
-    background-image: -webkit-image-set(url("https://a5chess.ru/images/school/progress-mobile-icon.webp") 1x);
+    background-image: url("/public/images/school/progress-mobile-icon.png");
+    background-image: -webkit-image-set(url("/public/images/school/progress-mobile-icon.webp") 1x);
     background-repeat: no-repeat;
     background-position: top 25px center;
 
@@ -286,8 +286,8 @@
 
   &--blue {
     background-color: #edf4ff;
-    background-image: url("https://a5chess.ru/images/school/feedback-mobile-icon.png");
-    background-image: -webkit-image-set(url("https://a5chess.ru/images/school/feedback-mobile-icon.webp") 1x);
+    background-image: url("/public/images/school/feedback-mobile-icon.png");
+    background-image: -webkit-image-set(url("/public/images/school/feedback-mobile-icon.webp") 1x);
     background-repeat: no-repeat;
     background-position: top 25px center;
 
