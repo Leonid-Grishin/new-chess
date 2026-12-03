@@ -89,6 +89,7 @@
   margin-top: 22px;
   position: relative;
   padding-left: 30px;
+  cursor: pointer;
 
   @media (min-width: variables.$tablet-width) {
     padding-left: 35px;
@@ -99,7 +100,8 @@
   }
 
   @media (hover: hover) {
-    :hover {
+    &:hover .request-form__policy-control-checkbox,
+    &:hover .request-form__policy-control-label {
       opacity: 0.8;
     }
   }
@@ -124,7 +126,6 @@
   background-image: url("https://a5chess.ru/images/icons/checkbox-icon.svg");
   background-repeat: no-repeat;
   background-position: center;
-  cursor: pointer;
   opacity: 0.3;
 
   @media (min-width: variables.$desktop-width) {

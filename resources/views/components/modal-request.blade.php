@@ -26,7 +26,7 @@
                 <label class="request-form__policy-control">
                     <input class="visually-hidden request-form__policy-control-input" type="checkbox" name="agreement" value="1" required>
                     <span class="request-form__policy-control-checkbox"></span>
-                    <span class="request-form__policy-control-label">Заполняя форму я даю согласие на&nbsp;бработку персональных данных</span>
+                    <span class="request-form__policy-control-label">Заполняя форму я даю согласие на&nbsp;обработку персональных данных</span>
                 </label>
                 <label>
                     <input class="request-form__hidden-input visually-hidden" name="place" value="">
